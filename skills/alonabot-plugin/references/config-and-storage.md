@@ -1,6 +1,6 @@
 # 配置与存储
 
-> AlonaBot 0.4.0 · 最后更新 2026-11-27
+> AlonaBot 0.5.0 · 最后更新 2026-11-30
 
 ## 配置
 
@@ -32,6 +32,12 @@
 secret 仅用于 string/text，省略 default 与 options。Config 返回明文，空串表示未设置；业务数据、日志与错误省略凭证。配置翻译放 `i18n/<locale>.json` 的 `config`，用户回复放 `messages`，至少提供 en-US；`c.T(key, name, value, ...)` 取回复文案。命令英文说明写 `.Description(...)`，其他语言通过顶层 `commands` 按完整命令路径覆盖。
 
 运行时选项源、模板、配置示例图片按需读取[配置教程](https://alonabot.github.io/docs/tutorial/config)。修改后运行 `alonabot check`，构建工具自动嵌入资源。
+
+## 热更新
+
+字段声明 `"reload":"hot"` 并在根插件登记 `p.OnConfigChanged(func(ctx context.Context, change config.Change) error)`。`change` 提供 `Old`、`New`、`ChangedPaths`、前后修订；回调从 `change.New` 构建运行态，报错时保留旧运行态，成功后 SDK 发布快照。在途调用保留冻结视图，`p.ConfigRevision()` 查询基础配置修订。
+
+缺省为 restart；所有变化均为 hot 才执行一次热回调，混合变化通过重启共同生效。保存与应用分开；管理客户端保存时携带读取到的代次与修订，应用及结果核对沿用同一 `operation_id`，陈旧基线返回 409。显式 reload 保留候选代次流程。
 
 ## KV 与 SQLite
 
