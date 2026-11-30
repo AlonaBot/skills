@@ -1,6 +1,18 @@
 # SDK 用法
 
-> AlonaBot 0.4.0 · 最后更新 2026-11-27
+> AlonaBot 0.5.0 · 最后更新 2026-11-30
+
+## 按回调选择 Context
+
+命令与文本匹配用 `CommandContext`；事件与按钮用 `EventContext`；规则用 `RuleContext`；服务用 `ServiceContext`；任务用 `TaskContext`；PubSub 用 `SubscriptionContext`；入站 Hook 用 `PreEventContext`；出站 Hook 用 `BeforeSendContext`、`AfterSendContext`；延续用 `ContinuationContext`。均实现 `context.Context`。任务和订阅用显式目标，`Wait` 放在延续里；回调结束后绑定客户端失效。
+
+## 格式查询、预检与确认
+
+- `sdk.DescribeMessage(c, session, sdk.Via(instance))` 返回格式、扩展与组合规则；`sdk.CheckMessage(c, session, content, sdk.Via(instance))` 返回支持状态与错误，未知状态保留到实际发送校验。
+- 发送和编辑回执保留原始片段下标；需要严格对应时传 `sdk.RequireOriginalSegmentIndexes()`，BeforeSend 改写消息链会在发送前被拒绝。保留部分回执和全部错误。
+- 入站 `message.ReferenceSegment.Snapshot` 可携带原消息 `ForwardItem`，含原文、来源与时间；出站省略快照。
+- `tool.ConfirmRequired(c, operation, summary, effect)` 在策略 allow 时也要求可信交互用户确认，deny 优先拒绝；确认成功后执行副作用。
+- 扩展页只引用业务资源，公共样式和脚本由配套 WebUI 注入，通过 `window.AlonaBot` 调用；页面相对路径用 `document.baseURI` 解析。
 
 ## 注册与参数
 
@@ -15,7 +27,7 @@
 
 每个 builder 恰好以 `Handle` 或其等价入口结束一次。文本、事件和 Hook 默认生成 route ID；同类重复或模式会变化时用 `.ID("stable-name")` 固定身份。`Sub` ID 保留逻辑归属，命令路径通过 Group 显式增加前缀。
 
-命令 Handler 首参为 `*sdk.Context`，返回 `error` 或 `(message.Content, error)`。位置参数支持 `string`、`int64`、`int`、`float64`、`bool`、`sdk.UserID`、`*message.ImageSegment`、`message.Chain`、`time.Duration`，具体绑定以 `sdk/arguments.go` 为准。源码参数名由构建工具记录，可用 `.Args(...)` 显式覆盖；`Optional`、`RawTail` 在 builder 上设置。
+命令 Handler 首参为 `*sdk.CommandContext`，返回 `error` 或 `(message.Content, error)`。位置参数支持 `string`、`int64`、`int`、`float64`、`bool`、`sdk.UserID`、`*message.ImageSegment`、`message.Chain`、`time.Duration`，具体绑定以 `sdk/arguments.go` 为准。源码参数名由构建工具记录，可用 `.Args(...)` 显式覆盖；`Optional`、`RawTail` 在 builder 上设置。
 
 多个可选参数可改用一个结构体：字段顺序决定位置，`arg:"name"` 指定名字，指针表示可选，`default:"…"` 指定默认值，末字段 `arg:",raw"` 接收尾部。结构体方式独立使用。
 
@@ -29,7 +41,7 @@
 - 消息句柄格式 `<sid>/<platform_message_id>[@<instance>]`，用回执 `Ref()`、`Refs()` 或 `c.Event().Ref()` 取得；手动构造用 `message.Ref`。编辑用 `c.Edit(ref, content)`，引用用 `message.Quote(ref)`，撤回签名查 `sdk/delete.go`。
 - 错误通过 `errcode.Of(err)` 检查；发送或编辑返回 error 时保留非空回执。入站媒体用 `media.Open(ctx, source)`，其余操作按需查看 `sdk/media/`。
 
-## Service 与 Bus
+## Service 与 PubSub
 
 类型声明与服务目标绑定，注册和调用共用声明：
 
@@ -41,7 +53,7 @@ var lookup = service.JSON[Query, Result]("/lookup")
 
 func register(p *sdk.Plugin) {
     service.Serve(p, lookup).Access(service.AccessPublic).
-        Handle(func(c *sdk.Context, q Query) (Result, error) {
+        Handle(func(c *sdk.ServiceContext, q Query) (Result, error) {
             return Result{Text: q.Name}, nil
         })
 }
@@ -52,7 +64,7 @@ func register(p *sdk.Plugin) {
 JSON 类型使用包级具名非泛型类型，Schema 由构建工具推导；版本通过 `SchemaVersion() uint32` 声明，默认 1。自有 Protobuf 服务用 `service.Proto`。
 
 - 流式服务：`service.StreamJSON[In, Delta, Out]`、`service.ServeStream`，调用 `.Call(ctx, in, onDelta)`，Handler 接收 emit 回调。增量与最终结果分别处理。
-- Bus：`bus.Define[T]("plugin-id/event")` 声明，`bus.Subscribe(p, event).Handle(fn)` 订阅，`event.Publish(c, payload)` 发布。Bus 为非持久广播；回调串行执行，发送时显式给出会话。
+- PubSub：`pubsub.Define[T]("plugin-id/event")` 声明，`pubsub.Subscribe(p, event).Handle(fn)` 订阅，`event.Publish(c, payload)` 发布。PubSub 为非持久广播；回调串行执行，发送时显式给出会话。
 
 生成帮助菜单时，用 `command.List(c)` 列出当前 Actor 在默认 Target 中可用的命令。按 `PluginID` 分组，展示调用语言下的 `PluginName`、`PluginDescription` 和命令 `Description`；根据 `Params` 的 `Name`、`Optional`、`Variadic` 显示用法。
 
