@@ -4,12 +4,12 @@ description: 为 AlonaBot v0.6.0-dev.0 接入聊天平台、修改或排查 Adap
 compatibility: AlonaBot 0.6.0-dev.0；Go 1.27.1+；可读取配套 AlonaBot 源码或 Go module 缓存。
 metadata:
   alonabot-version: "0.6.0-dev.0"
-  updated: "2026-12-06"
+  updated: "2026-12-07"
 ---
 
 # 开发 AlonaBot Adapter
 
-> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-06
+> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-07
 
 先核对工程使用的 SDK，再读对应源码的 `sdk/adapter/`、`sdk/message/` 与 `examples/devbot/adapter/`。本技能以 Core 标签 `v0.6.0-dev.0` 为准。仍在稳定版 v0.5.x 上开发时，沿用对应 SDK 的技能修订和示例。官方参考实现位于独立仓库 `AlonaBot/alonabot-adapter-telegram`、`AlonaBot/alonabot-adapter-onebot11`。
 

@@ -8,9 +8,9 @@
 
 | 技能 | 用途 | 最后更新 |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 插件与 Agent 扩展：命令、消息、RPC、AI 工具、HTTP、任务、配置、存储、测试与打包 | 2026-12-06 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作与账号配置页 | 2026-12-06 |
-| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | 按握手、准备、激活与调用阶段排查会话错误 | 2026-12-06 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 插件与 Agent 扩展：命令、消息、RPC、AI 工具、HTTP、任务、配置、存储、测试与打包 | 2026-12-07 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作与账号配置页 | 2026-12-07 |
+| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | 按握手、准备、激活与调用阶段排查会话错误 | 2026-12-07 |
 
 ## OpenAI Codex
 

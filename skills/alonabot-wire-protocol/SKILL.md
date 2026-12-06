@@ -4,12 +4,12 @@ description: 排查 AlonaBot v0.6.0-dev.0 组件与 Core 的握手、SESSION_ERR
 compatibility: AlonaBot 0.6.0-dev.0；传输协议 2.0；可读取配套 AlonaBot 源码。
 metadata:
   alonabot-version: "0.6.0-dev.0"
-  updated: "2026-12-06"
+  updated: "2026-12-07"
 ---
 
 # 排查 AlonaBot Wire 协议
 
-> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-06
+> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-07
 
 从 Core 日志的 `failed_phase`、`failed_kind`、错误码与 trace 定位阶段，再查 `contracts/proto/alonabot/v1/`、`contracts/validate/`、`internal/wire/` 与 SDK 对应实现。SDK 公共消息类型在 `sdk/message`，可检查错误在 `sdk/errcode`。
 
