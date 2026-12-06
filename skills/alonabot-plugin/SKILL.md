@@ -4,12 +4,12 @@ description: 使用 AlonaBot v0.6.0-dev.0 Go SDK 开发插件与 Agent 扩展时
 compatibility: AlonaBot 0.6.0-dev.0；Go 1.27.1+；可读取配套 AlonaBot 源码或 Go module 缓存。
 metadata:
   alonabot-version: "0.6.0-dev.0"
-  updated: "2026-12-06"
+  updated: "2026-12-07"
 ---
 
 # 开发 AlonaBot 插件
 
-> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-06
+> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-07
 
 先读取工程 `go.mod` 的 SDK 版本与 replace 路径，再查看对应源码的 `sdk/` 和 `examples/plugins/`。本技能以 Core 标签 `v0.6.0-dev.0` 为准。仍在稳定版 v0.5.x 上开发时，沿用对应 SDK 的技能修订和示例。
 

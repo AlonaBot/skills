@@ -1,6 +1,6 @@
 # SDK 用法
 
-> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-06
+> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-07
 
 ## 按回调选择 Context
 

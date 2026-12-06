@@ -8,9 +8,9 @@ The skills share the Agent Skills `SKILL.md` format and include OpenAI Codex met
 
 | Skill | Purpose | Last updated |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Plugins and Agent extensions: commands, messages, RPC, AI tools, HTTP, tasks, configuration, storage, testing, and packaging | 2026-12-06 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and account setup pages | 2026-12-06 |
-| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | Troubleshoot session errors during handshake, preparation, activation, and calls | 2026-12-06 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Plugins and Agent extensions: commands, messages, RPC, AI tools, HTTP, tasks, configuration, storage, testing, and packaging | 2026-12-07 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and account setup pages | 2026-12-07 |
+| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | Troubleshoot session errors during handshake, preparation, activation, and calls | 2026-12-07 |
 
 ## OpenAI Codex
 
