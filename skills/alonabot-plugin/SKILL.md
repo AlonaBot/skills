@@ -1,17 +1,17 @@
 ---
 name: alonabot-plugin
-description: 使用 AlonaBot v0.5.0 Go SDK 编写或修改功能插件、Agent 扩展时使用，涵盖命令、消息、Service、任务、配置、存储、测试与打包。平台接入使用 alonabot-adapter。
-compatibility: AlonaBot 0.5.0；Go 1.27.1+；可读取 AlonaBot 源码或 Go module 缓存。
+description: 使用 AlonaBot v0.6.0-dev.0 Go SDK 开发插件与 Agent 扩展时使用，涵盖命令、消息、类型化 RPC、AI 工具、HTTP、任务、配置、测试与打包。平台接入使用 alonabot-adapter。
+compatibility: AlonaBot 0.6.0-dev.0；Go 1.27.1+；可读取配套 AlonaBot 源码或 Go module 缓存。
 metadata:
-  alonabot-version: "0.5.0"
-  updated: "2026-11-30"
+  alonabot-version: "0.6.0-dev.0"
+  updated: "2026-12-06"
 ---
 
 # 开发 AlonaBot 插件
 
-> AlonaBot 0.5.0 · 最后更新 2026-11-30
+> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-06
 
-先读取工程 `go.mod` 的 SDK 版本与 replace 路径，再按需求查看 SDK 源码、[插件规范](https://alonabot.github.io/docs/develop/rules)和 `examples/plugins/`。本技能按 Core 的 `v0.5.0` tag 核对；实际签名以工程使用的 SDK 为准。
+先读取工程 `go.mod` 的 SDK 版本与 replace 路径，再查看对应源码的 `sdk/` 和 `examples/plugins/`。本技能以 Core 标签 `v0.6.0-dev.0` 为准。仍在稳定版 v0.5.x 上开发时，沿用对应 SDK 的技能修订和示例。
 
 ## 创建与运行
 
@@ -52,11 +52,11 @@ func main() {
 }
 ```
 
-配套 `i18n/en-US.json`：`{"messages":{"hello":"Hello AlonaBot"}}`。`plugin.yaml` 声明身份，配置放 `plugin_config_schema.json`。构建工具将声明与翻译经 overlay 编入程序；随包 `assets/` 用 `sdk.PackageDir` 读取。直接使用 `alonabot build/check/run/pack`；工程无需生成文件或生成命令。
+配套 `i18n/en-US.json`：`{"messages":{"hello":"Hello AlonaBot"}}`。`plugin.yaml` 声明身份，配置放 `plugin_config_schema.json`。用与 SDK 源码配套的 `alonabot build/check/run/pack` 扫描声明、Schema、翻译和参数，构建时经 overlay 编入资源。升级时移除旧 `sdk/genimpl` 导入与生成文件，用配套 CLI 重新构建。随包 `assets/` 用 `component.PackageDir(ctx)` 读取。
 
 ## 按任务读取
 
-- 注册、参数绑定、消息、Service、PubSub、任务、Agent 扩展：读 [SDK 用法](references/sdk-api.md)。
+- 注册、参数绑定、消息、RPC、AI 工具、HTTP、PubSub、任务和 Agent 扩展见 [SDK 用法](references/sdk-api.md)。
 - 配置、secret、配置文件覆盖、KV、SQLite、插件文件：读 [配置与存储](references/config-and-storage.md)。
 
 ## 生命周期与调用
@@ -64,7 +64,7 @@ func main() {
 - 用 `p.OnConfigLoad(fn)` 登记纯配置变换；`p.OnStart(fn)` 打开资源，`p.OnReady(fn)` 完成激活前准备，`p.OnStop(fn)` 关闭资源并结束后台 goroutine。生命周期回调响应 ctx；业务调用从 ACTIVATED 后开始。
 - `New()` 可被重复调用；状态放在本次创建的对象或闭包中。用 `p.Sub(id)` 划分一层逻辑模块，生命周期和迁移登记在根插件上。
 - Handler 的 `c` 实现 `context.Context`，直接传给 SDK 分类包以保留期限、取消与父调用。后台工作使用所属生命周期的 context。
-- 回调 Context 按命令、事件、规则、服务、任务、订阅及 Hook 分类，映射见 SDK 用法。普通请求期限 30s。较长交互使用 `.Continue().Handle(...)` 或 `c.Continue(fn)`；在延续中用 `c.Wait(timeout)` 等待同一用户、会话和话题的下一条消息。延续随插件停止结束。
+- 回调 Context 按命令、事件、规则、RPC、工具、任务、订阅及 Hook 分类，映射见 SDK 用法。普通请求期限 30s。较长交互使用 `.Continue().Handle(...)` 或 `c.Continue(fn)`；在延续中用 `c.Wait(timeout)` 等待同一用户、会话和话题的下一条消息。延续随插件停止结束。
 - 发送结果与错误可能同时存在，保留已确认消息句柄。有副作用的业务调用由调用者处理结果，避免自动重试导致重复执行。
 - stdout 用于 stdio 协议，日志用 `log/slog` 或 `c.Logger()`；日志与错误用英文，用户文案用 i18n。secret 留在配置中，日志与业务数据省略凭证明文。
 

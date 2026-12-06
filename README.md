@@ -2,13 +2,15 @@
 
 [简体中文](README.zh-CN.md)
 
-Plugin development, platform integration, and protocol troubleshooting skills for AlonaBot **v0.5.0**, verified against the Core release tag `v0.5.0`. The skills share the Agent Skills `SKILL.md` format and include OpenAI Codex metadata and an Anthropic Claude Code marketplace entry. Skill instructions are written in Simplified Chinese.
+Plugin development, platform integration, and protocol troubleshooting skills for AlonaBot **v0.6.0-dev.0**. The Core tag `v0.6.0-dev.0` pins source commit `787aafc`. Use matching Core, SDK, and CLI builds for wire protocol 2.0. Projects on stable v0.5.x should keep the skills revision for their v0.5.x SDK and follow that SDK's source and examples.
+
+The skills share the Agent Skills `SKILL.md` format and include OpenAI Codex metadata and an Anthropic Claude Code marketplace entry. Skill instructions are written in Simplified Chinese.
 
 | Skill | Purpose | Last updated |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Plugins and Agent extensions: commands, messages, services, tasks, configuration, storage, testing, and packaging | 2026-11-30 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and account setup pages | 2026-11-30 |
-| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | Troubleshoot session errors during handshake, preparation, activation, and calls | 2026-11-30 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Plugins and Agent extensions: commands, messages, RPC, AI tools, HTTP, tasks, configuration, storage, testing, and packaging | 2026-12-06 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and account setup pages | 2026-12-06 |
+| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | Troubleshoot session errors during handshake, preparation, activation, and calls | 2026-12-06 |
 
 ## OpenAI Codex
 
