@@ -1,10 +1,10 @@
 # SDK 用法
 
-> AlonaBot 0.5.0 · 最后更新 2026-11-30
+> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-06
 
 ## 按回调选择 Context
 
-命令与文本匹配用 `CommandContext`；事件与按钮用 `EventContext`；规则用 `RuleContext`；服务用 `ServiceContext`；任务用 `TaskContext`；PubSub 用 `SubscriptionContext`；入站 Hook 用 `PreEventContext`；出站 Hook 用 `BeforeSendContext`、`AfterSendContext`；延续用 `ContinuationContext`。均实现 `context.Context`。任务和订阅用显式目标，`Wait` 放在延续里；回调结束后绑定客户端失效。
+命令与文本匹配用 `CommandContext`；事件与按钮用 `EventContext`；规则用 `RuleContext`；普通与流式 RPC 用 `RPCContext`；AI 工具用 `ToolContext`；任务用 `TaskContext`；PubSub 用 `SubscriptionContext`；入站 Hook 用 `PreEventContext`；出站 Hook 用 `BeforeSendContext`、`AfterSendContext`；延续用 `ContinuationContext`。均实现 `context.Context`。任务和订阅用显式目标，`Wait` 放在延续里；回调结束后绑定客户端失效。
 
 ## 格式查询、预检与确认
 
@@ -22,7 +22,7 @@
 | 文本与原始消息 | `p.Regex(expr)`、`p.Keyword(patterns...)`、`p.StartsWith(...)`、`p.EndsWith(...)`、`p.FullMatch(...)`、`p.Raw()` |
 | 事件 | `p.On(sdk.MessageCreated).Handle(h)`，可接收类型化 payload |
 | Hook | `p.PreEvent(sdk.MessageCreated)`、`p.BeforeSend()`、`p.AfterSend()` |
-| HTTP | `p.Route(http.MethodGet, "/status").HandleFunc(h)`；私有路由要求 Core 管理会话 |
+| HTTP | `web.Register(p, web.Route{Method: http.MethodGet, Path: "/status", Handler: http.HandlerFunc(h)})` |
 | 静态任务 | `p.Every("tick", time.Minute).Handle(fn)`、`p.Cron("daily", expr).Timezone(tz).Handle(fn)` |
 
 每个 builder 恰好以 `Handle` 或其等价入口结束一次。文本、事件和 Hook 默认生成 route ID；同类重复或模式会变化时用 `.ID("stable-name")` 固定身份。`Sub` ID 保留逻辑归属，命令路径通过 Group 显式增加前缀。
@@ -41,34 +41,60 @@
 - 消息句柄格式 `<sid>/<platform_message_id>[@<instance>]`，用回执 `Ref()`、`Refs()` 或 `c.Event().Ref()` 取得；手动构造用 `message.Ref`。编辑用 `c.Edit(ref, content)`，引用用 `message.Quote(ref)`，撤回签名查 `sdk/delete.go`。
 - 错误通过 `errcode.Of(err)` 检查；发送或编辑返回 error 时保留非空回执。入站媒体用 `media.Open(ctx, source)`，其余操作按需查看 `sdk/media/`。
 
-## Service 与 PubSub
+## HTTP 路由
 
-类型声明与服务目标绑定，注册和调用共用声明：
+把旧 `p.Route(...)` 声明迁至 `web.Register`，根包的 `sdk.AdminGrant` 改用 `web.AdminGrant`。在构造期向插件或子插件登记路由，路径相对于 Core 的 `/plugins/<组件包 ID>`。零值 `Auth` 要求 Core 管理会话。公开回调可按协议使用 `web.AuthCallbackState`、`web.AuthCallbackSignature` 或 `web.AuthCallbackNonce`，由 Handler 完成相应校验。`PageTitle` 将页面加入目录，`web.AdminGrant(r)` 读取本次 HTTP 请求的管理凭证。
+
+## 类型化 RPC 与 PubSub
+
+旧 `sdk/service` 迁至 `sdk/rpc`，将 `Serve`、`ServeStream` 和 `*sdk.ServiceContext` 分别更新为 `rpc.Register`、`rpc.RegisterStream` 和 `*sdk.RPCContext`。类型声明与服务目标绑定，注册和调用共用声明：
 
 ```go
 type Query struct { Name string `json:"name"` }
 type Result struct { Text string `json:"text"` }
 
-var lookup = service.JSON[Query, Result]("/lookup")
+var lookup = rpc.JSON[Query, Result]("example/lookup")
 
 func register(p *sdk.Plugin) {
-    service.Serve(p, lookup).Access(service.AccessPublic).
-        Handle(func(c *sdk.ServiceContext, q Query) (Result, error) {
+    rpc.Register(p, lookup).Access(rpc.AccessPublic).
+        Handle(func(c *sdk.RPCContext, q Query) (Result, error) {
             return Result{Text: q.Name}, nil
         })
 }
 ```
 
-`/lookup` 在注册时绑定本插件，跨插件调用用完整的 `plugin-id/lookup` 声明后 `.Call(c, input)`。默认 AccessPrivate，另有 AccessAllowlist 和 AccessPublic。Agent 工具在 Handle 前用 `.Tool(description, tool.DefaultAllow/DefaultConfirm)`，需要标注副作用时紧接 `.Effect(...)`；枚举见 `sdk/tool`。
+导入 `sdk/rpc`。示例提供方的 manifest ID 为 `example`，调用方共享声明后用 `lookup.Call(c, input)`。只在提供方使用的声明可用 `/lookup` 按实际插件 ID 绑定，调用时使用完整目标。默认 `rpc.AccessPrivate`，也可按实际调用方使用 `rpc.AccessAllowlist` 或 `rpc.AccessPublic`。用 `rpc.Discover(ctx, rpc.Filter{...})` 查询可见声明。
 
-JSON 类型使用包级具名非泛型类型，Schema 由构建工具推导；版本通过 `SchemaVersion() uint32` 声明，默认 1。自有 Protobuf 服务用 `service.Proto`。
+JSON 类型使用包级具名非泛型类型，Schema 由构建工具推导；版本通过 `SchemaVersion() uint32` 声明，默认 1。Protobuf 方法用 `rpc.Proto`。
 
-- 流式服务：`service.StreamJSON[In, Delta, Out]`、`service.ServeStream`，调用 `.Call(ctx, in, onDelta)`，Handler 接收 emit 回调。增量与最终结果分别处理。
+- 流式 RPC 用 `rpc.StreamJSON[In, Delta, Out]` 和 `rpc.RegisterStream` 登记，Handler 接收 `*sdk.RPCContext` 和 emit 回调。调用 `.Call(ctx, in, onDelta)`，分别处理增量、最终结果和错误。
 - PubSub：`pubsub.Define[T]("plugin-id/event")` 声明，`pubsub.Subscribe(p, event).Handle(fn)` 订阅，`event.Publish(c, payload)` 发布。PubSub 为非持久广播；回调串行执行，发送时显式给出会话。
 
 生成帮助菜单时，用 `command.List(c)` 列出当前 Actor 在默认 Target 中可用的命令。按 `PluginID` 分组，展示调用语言下的 `PluginName`、`PluginDescription` 和命令 `Description`；根据 `Params` 的 `Name`、`Optional`、`Variadic` 显示用法。
 
-Service Handler 的 `c.User()`、`c.Session()`、`c.ChatType()` 沿用原入站事件的上下文；没有真实入站事件时 `ChatType()` 返回 `message.ChatUnspecified`。
+RPC 和工具 Handler 的 `c.User()`、`c.Session()`、`c.ChatType()` 沿用 Core 提供的真实入站上下文；没有真实入站事件时 `ChatType()` 返回 `message.ChatUnspecified`。
+
+## AI 工具
+
+将旧 RPC builder 上的 `.Tool(...).Effect(...)` 迁为独立 `tool.Register` 声明。同一能力还需对外提供普通 RPC 时，继续用 `rpc.Register` 单独登记。下例在构造期登记工具，复用上文的具名 JSON 类型：
+
+```go
+tool.Register(p, tool.Tool[Query, Result]{
+    Descriptor: tool.Descriptor{
+        Name:          "lookup",
+        Description:   "Look up an entry by name",
+        DefaultPolicy: tool.DefaultAllow,
+        Effect:        tool.ReadOnly,
+        Access:        tool.AccessAllowlist,
+        Allowlist:     []string{"@agent"},
+    },
+    Handler: func(_ *sdk.ToolContext, q Query) (Result, error) {
+        return Result{Text: q.Name}, nil
+    },
+})
+```
+
+工具短名在根插件及子插件间唯一，持久身份为 `plugin_id/name`。根据访问范围给调用方授权，省略 `Access` 时仅本插件可调用。用 `tool.List(ctx)` 发现可用工具，在有效 Handler 内用 `tool.Invoke(c, name, arguments)` 调用并保留 JSON 结果和错误。
 
 `tool.Confirm(c, operation, summary, effect)` 检查插件自身操作的策略。缺省 `allow` 直接返回 nil；`confirm` 请求聊天用户确认；`deny` 返回 `PERMISSION_DENIED`。注册 Agent 工具时声明的 `tool.DefaultConfirm` 单独生效。
 
@@ -80,7 +106,7 @@ Service Handler 的 `c.User()`、`c.Session()`、`c.ChatType()` 沿用原入站�
 
 - 动态任务：`task.Define[Args](name)`、`task.On(p, typ).Handle(fn)`，调用 `typ.At/Every/Cron(ctx, ..., args, opts...)`。`task.Key` 指定可替换实例，`typ.Cancel` 取消，`typ.List` 查询。静态任务可用 `task.Pause/Resume/Status` 管理。
 - 模型生成：`llm.Generate`、`llm.GenerateStream` 调用 `@agent` 的 `llm.generate`，需要管理员授予插件访问权。
-- Agent 运行：`agent.Run`、`agent.RunStream`；生命周期扩展使用 `sdk/agent/hook`，持久 goal 使用 `sdk/agent/goal`。选用前读 `docs/agent-api.zh-CN.md` 中对应参数和权限。
+- Agent 运行：`agent.Run`、`agent.RunStream`；生命周期扩展使用 `sdk/agent/hook`，持久 goal 使用 `sdk/agent/goal`。选用前读 Core 源码的 `docs/agent/reference/agent/` 中对应参数和权限。
 - 会话数据用 `conversation.Append/List/Clear`；平台动作用 `sdk/action`；按钮用 `sdk/button`。从对应分类包读取实际签名。
 
 ## Manifest

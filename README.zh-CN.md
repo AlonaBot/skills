@@ -2,13 +2,15 @@
 
 [English](README.md)
 
-面向 AlonaBot **v0.5.0** 的插件开发、平台接入与协议排查技能，按 Core 的 `v0.5.0` tag 核对。共用 Agent Skills 的 `SKILL.md` 格式，提供 OpenAI Codex 元数据与 Anthropic Claude Code 插件市场入口。技能正文使用简体中文。
+面向 AlonaBot **v0.6.0-dev.0** 的插件开发、平台接入与协议排查技能。Core 标签 `v0.6.0-dev.0` 固定源码提交 `787aafc`。传输协议为 2.0，开发时配套使用同一源码版本的 Core、SDK 和 CLI。仍使用稳定版 v0.5.x 的工程，请沿用对应 SDK 的技能修订，并查阅该 SDK 的源码和示例。
+
+技能共用 Agent Skills 的 `SKILL.md` 格式，提供 OpenAI Codex 元数据与 Anthropic Claude Code 插件市场入口。技能正文使用简体中文。
 
 | 技能 | 用途 | 最后更新 |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 插件与 Agent 扩展：命令、消息、Service、任务、配置、存储、测试与打包 | 2026-11-30 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作与账号配置页 | 2026-11-30 |
-| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | 按握手、准备、激活与调用阶段排查会话错误 | 2026-11-30 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 插件与 Agent 扩展：命令、消息、RPC、AI 工具、HTTP、任务、配置、存储、测试与打包 | 2026-12-06 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作与账号配置页 | 2026-12-06 |
+| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | 按握手、准备、激活与调用阶段排查会话错误 | 2026-12-06 |
 
 ## OpenAI Codex
 
