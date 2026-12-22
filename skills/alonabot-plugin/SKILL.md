@@ -33,7 +33,7 @@ env GOTOOLCHAIN=(go env GOVERSION) go install github.com/AlonaBot/AlonaBot/cmd/a
 在模板先运行 `go test ./...`，再用 `go run ./cmd/alonabot-plugin-todo`（替换为实际目录）输入 `/hello`。轻量工程用 `alonabot run . --data-dir ./data`。开发目录默认热重载。入口 `package plugin` 导出 `New() *sdk.Plugin`，CLI 负责生成进程入口。保留模板的 `component.FromFS(projectFiles)` 供普通 Go 测试和嵌入运行使用，新增翻译或随包资源同步 `//go:embed`。每次 `New` 创建独立状态，构造期注册，禁止在加载时发消息或拉取订阅。
 
 - 从零开发可跟着[待办与只读工具示例](references/examples.md)替换 hello、测试和翻译，验证用户隔离。仅在需要时增加配置、存储和后台活动。
-- 开始保存数据或增加第二个功能时，每个功能放一个 `internal/<功能>` 包，读写数据集中到 `internal/store`，`plugin.go` 只创建依赖并注册。入口处理参数和回复，业务规则写在同包的另一个文件。细则见 `alonabot-engineering`。
+- 开始保存数据或增加第二个功能时，每个功能放一个 `internal/<功能>` 包，读写数据集中到 `internal/store`，`plugin.go` 只创建依赖并注册。入口处理参数和回复，业务规则写在同包的另一个文件。已有工程只让新功能这样做，旧代码不搬动。细则见 `alonabot-engineering`。
 - 处理消息、权限、多轮、任务、RPC、HTTP、工具和 Agent 时读[场景与 SDK 用法](references/sdk-api.md)。先选入口，再核对上下文和失败结果。
 - 为会话定制、保存数据或升级旧库时读[配置与存储](references/config-and-storage.md)。
 - 订阅、外部请求和去重见[RSS 示例](references/polling.md)。

@@ -99,23 +99,22 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/send"
 )
 
-// Source 指定订阅源地址和接收推送的会话。
-type Source struct {
-	URL     string
-	Session string
-}
+const pollInterval = 10 * time.Minute
 
 // Register 登记轮询任务，client 由调用方创建并可与其他功能共用。
-func Register(s *sdk.SubPlugin, client *http.Client, source Source, interval time.Duration) {
-	s.Every("poll", interval).Handle(func(c *sdk.TaskContext) error {
-		return push(c, client, source)
+func Register(s *sdk.SubPlugin, client *http.Client) {
+	s.Every("poll", pollInterval).Handle(func(c *sdk.TaskContext) error {
+		return push(c, client, c.Config().String("feed_url"), c.Config().String("feed_session"))
 	})
 }
 
-// push 推送尚未推送过的最新条目。
+// push 把尚未推送过的最新条目发到 session，feedURL 或 session 未配置时不做任何事。
 // 先发送再保存进度，保存失败时返回错误，下次轮询会重复推送同一条。
-func push(c *sdk.TaskContext, client *http.Client, source Source) error {
-	latest, ok, err := fetchLatest(c, client, source.URL)
+func push(c *sdk.TaskContext, client *http.Client, feedURL, session string) error {
+	if feedURL == "" || session == "" {
+		return nil
+	}
+	latest, ok, err := fetchLatest(c, client, feedURL)
 	if err != nil || !ok {
 		return err
 	}
@@ -123,15 +122,24 @@ func push(c *sdk.TaskContext, client *http.Client, source Source) error {
 	if err != nil || last == latest.ID {
 		return err
 	}
-	if err := send.SendText(c, source.Session, latest.Title); err != nil {
+	if err := send.SendText(c, session, latest.Title); err != nil {
 		return err
 	}
 	return store.SaveLastEntryID(c, latest.ID)
 }
 ```
 
-在 `New` 中调用 `feed.Register(p.Sub("feed"), client, source, interval)`。实际工程从已验证的配置和订阅读取参数，配置只在启动后可用时改在任务回调中取值。`Session` 来自订阅命令的 `c.Session()`。普通用户提供任意网址时需限定允许访问的来源和重定向目标，避免访问内网。上面的代码仅适用于受信任的固定源。
+在 `New` 中调用 `feed.Register(p.Sub("feed"), &http.Client{})`。`New` 执行时还读不到配置，所以地址和会话在任务回调里取。在 `plugin_config_schema.json` 声明这两项：
 
-用 `httptest.NewServer` 返回 `<rss><channel><item><guid>42</guid><title>News</title></item></channel></rss>`。测试中在 `p := New()` 后、`Start()` 前登记一次任务，传入 `server.Client()`、`feed.Source{URL: server.URL, Session: "test:private:alice"}` 和 `time.Hour`。用 `h.Trigger(p, "poll")` 触发两次，每次核对 `Outcomes`。在此只有一个任务的独立 Harness 内，用 `r := h.Trigger(p, "poll")` 后执行 `r.Sends = append(r.Sends, h.TakeBackgroundSends()...)`，再对首次调用执行 `r.RequireReply(t, "News")`，第二次检查零发送。v0.6.1 的主动推送可能归入后台，多个后台任务共用 Harness 时还需按目标和内容区分。再让源返回 HTTP 503，检查错误可见、进度未变。
+```json
+{
+  "feed_url": {"type": "string", "description": "RSS feed URL", "default": ""},
+  "feed_session": {"type": "string", "description": "Chat session that receives updates", "default": ""}
+}
+```
+
+需要让用户在聊天里订阅时，改由命令把 `c.Session()` 和地址存进 `store`。普通用户提供任意网址时需限定允许访问的来源和重定向目标，避免访问内网。上面的代码仅适用于受信任的固定源。
+
+用 `httptest.NewServer` 返回 `<rss><channel><item><guid>42</guid><title>News</title></item></channel></rss>`。测试中用 `plugintest.New(t).Plugin(p).Config(p, settings).Start()` 启动，`settings` 是把 `feed_url` 设为 `server.URL`、`feed_session` 设为 `test:private:alice` 的 JSON。用 `h.Trigger(p, "poll")` 触发两次，每次核对 `Outcomes`。在此只有一个任务的独立 Harness 内，用 `r := h.Trigger(p, "poll")` 后执行 `r.Sends = append(r.Sends, h.TakeBackgroundSends()...)`，再对首次调用执行 `r.RequireReply(t, "News")`，第二次检查零发送。v0.6.1 的主动推送可能归入后台，多个后台任务共用 Harness 时还需按目标和内容区分。再让源返回 HTTP 503，检查错误可见、进度未变。
 
 此例按顺序触发。若多次轮询可能重叠，应按订阅串行处理。需要恢复物理发送结果时改用 `send.Send`，持久化已确认回执并据平台能力核对未知结果。见[定时任务](https://alonabot.github.io/docs/advanced/schedule)。
