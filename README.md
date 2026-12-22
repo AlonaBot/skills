@@ -10,7 +10,7 @@ The skills share the Agent Skills `SKILL.md` format and include OpenAI Codex met
 | --- | --- | --- |
 | [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Build plugins and Agent extensions from a template, test, publish, troubleshoot and upgrade | 2026-12-22 |
 | [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and account setup pages | 2026-12-22 |
-| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Google Go Style, design and comment review, test scope, Git, PRs and releases | 2026-12-22 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Responsibilities and package layout, decoupling, comments, test scope, Git, PRs and releases | 2026-12-22 |
 
 ## OpenAI Codex
 

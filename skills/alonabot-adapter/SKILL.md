@@ -11,7 +11,7 @@ metadata:
 
 > AlonaBot 0.6.1 · 最后更新 2026-12-22
 
-先选一条平台消息，明确机器人账号、发送者、会话和应答。只需给已有平台增加命令时用 `alonabot-plugin`。开发 Adapter 时配合 `alonabot-engineering`，按平台行为组织文件，优先验证一条消息往返与失败后的游标。单独安装时沿用项目规范，新工程默认 Google Go Style。
+先选一条平台消息，明确机器人账号、发送者、会话和应答。只需给已有平台增加命令时用 `alonabot-plugin`。开发 Adapter 时配合 `alonabot-engineering`，把实例、入站、出站和平台客户端分开，给插件用的声明单独成包，优先验证一条消息往返与失败后的游标。单独安装时沿用项目规范，新工程默认 Google Go Style。
 
 ## 从空目录到第一个实例
 

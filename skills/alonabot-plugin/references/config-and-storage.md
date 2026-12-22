@@ -50,7 +50,7 @@ if err := kv.Set(c, "subscription/topic", []byte(topic)); err != nil {
 value, ok, err := kv.Get(c, "subscription/topic")
 ```
 
-上面分别展示写和读，实际保存后无需立即回读。先处理读取错误，再判断存在性。`Get` 的 ok 表示键存在；`Delete` 删除，`List` 按前缀分页。KV 存入受管 SQLite，与业务数据一起按代次复制和回退。
+上面分别展示写和读，实际保存后无需立即回读。工程里把这些调用写成 `internal/store` 的函数，键名只在那里出现。先处理读取错误，再判断存在性。`Get` 的 ok 表示键存在；`Delete` 删除，`List` 按前缀分页。KV 存入受管 SQLite，与业务数据一起按代次复制和回退。
 
 需要 SQL 时使用 `sqlitedb.Open(ctx)`，需要 ORM 时使用 `gormdb.Open(ctx)`，两者共享受管连接。迁移在 New 中二选一登记：`sqlitedb.Migrate(p, fn)` 或 `sqlitedb.Migrations(p, list)`；GORM 使用对应包入口。版本化 Migration 的 ID 非零、唯一且递增，Up 使用传入事务，已发布 ID 保持原含义。
 

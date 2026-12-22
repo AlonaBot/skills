@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 从模板创建插件、实现命令与 Agent 扩展、测试、发布、排障与升级 | 2026-12-22 |
 | [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作与账号配置页 | 2026-12-22 |
-| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Google Go Style、设计与注释审查、测试取舍、Git、PR 与版本维护 | 2026-12-22 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | 职责划分与分包、解耦、注释、测试取舍、Git、PR 与版本维护 | 2026-12-22 |
 
 ## OpenAI Codex
 
