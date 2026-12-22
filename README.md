@@ -41,16 +41,7 @@ For manual installation, copy the skill directories under `skills/` into `~/.cla
 
 ## Claude.ai and Claude API
 
-For Claude.ai, zip one skill directory and upload it under Skills in settings. Keep the top-level skill directory in the archive, such as `alonabot-plugin/SKILL.md` together with its `references/` and `agents/` directories. To package all three skills, run from the repository root:
-
-```fish
-mkdir -p bin
-cd skills
-for name in alonabot-plugin alonabot-adapter alonabot-engineering
-    zip -r ../bin/$name.zip $name
-end
-cd ..
-```
+Download the skills you need from the [latest release](https://github.com/AlonaBot/skills/releases/latest): [alonabot-plugin.zip](https://github.com/AlonaBot/skills/releases/latest/download/alonabot-plugin.zip), [alonabot-adapter.zip](https://github.com/AlonaBot/skills/releases/latest/download/alonabot-adapter.zip), [alonabot-engineering.zip](https://github.com/AlonaBot/skills/releases/latest/download/alonabot-engineering.zip). Upload them under Skills in Claude.ai settings. Each archive keeps its top-level skill directory, so you can also extract it into the skill directories described above for a manual installation.
 
 For the Claude API, upload one skill’s files through the Skills API, keeping a shared top-level directory. Reference the returned skill ID and version in Messages under `container.skills` with `type: "custom"`, and enable code execution. See the [Skills API](https://platform.claude.com/docs/en/api/beta/skills/create) and [integration guide](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/quickstart) for parameters. Provide the source code needed for development in the execution environment.
 
@@ -66,6 +57,17 @@ sh scripts/skills.sh check --git
 claude plugin validate .
 ```
 
+Skill releases are versioned independently of `VERSION`. To publish one, move the `Unreleased` entries in CHANGELOG under `## [version] - date`, merge to `main`, then push the matching tag. CI checks the skills, packages each one, and creates the GitHub Release:
+
+```fish
+git switch main
+git pull --ff-only
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Run `sh scripts/release.sh v0.2.0` before pushing the tag to review the archives and release notes in `dist/`.
+
 Checks cover skill metadata, versions and dates, relative links, Codex metadata, the Claude marketplace manifest, and both README skill tables. See [AGENTS.md](AGENTS.md) for repository maintenance rules.
 
-Use the [five sample projects](evals/README.md) to check development, delivery, and maintenance guidance.
+Use the [sample projects](evals/README.md) to check development, delivery, and maintenance guidance.
