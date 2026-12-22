@@ -7,9 +7,8 @@
 单独看一条注释很难判断它是否有用。先找到入口、调用方和用户能观察到的结果。
 
 ```go
-func (p *Plugin) HandleHello(ctx context.Context, event MessageEvent) error {
-	text := p.i18n.Text(event.Locale, "hello")
-	return event.Session.Reply(ctx, text)
+func hello(c *sdk.CommandContext) error {
+	return c.Reply(c.T("hello"))
 }
 ```
 
@@ -17,37 +16,42 @@ func (p *Plugin) HandleHello(ctx context.Context, event MessageEvent) error {
 
 ```go
 // 获取问候语。
-text := p.i18n.Text(event.Locale, "hello")
+text := c.T("hello")
 
 // 发送问候语。
-return event.Session.Reply(ctx, text)
+return c.Reply(text)
 ```
 
-如果回复失败会影响游标、重试或持久化状态，注释应说明这些结果，并放在声明上：
+如果失败后有状态已经改变，注释应说明这些结果，并放在声明上：
 
 ```go
-// HandleHello 回复当前会话的本地化问候语。
-// 调用方在收到错误后保留原事件，直到回复成功。
-func (p *Plugin) HandleHello(ctx context.Context, event MessageEvent) error {
-	text := p.i18n.Text(event.Locale, "hello")
-	return event.Session.Reply(ctx, text)
+type noteArgs struct {
+	Text string `arg:"text,raw"`
+}
+
+// saveNote 保存当前用户的笔记并回复确认。
+// 保存先于回复完成，因此返回错误时笔记可能已经生效。
+func saveNote(c *sdk.CommandContext, args noteArgs) error {
+	if err := kv.Set(c, "note/"+url.PathEscape(c.User()), []byte(args.Text)); err != nil {
+		return err
+	}
+	return c.Reply(c.T("saved"))
 }
 ```
 
-这句话只有在调用方确实负责保留事件时才成立。若函数没有游标或发送状态，也不要为它编造重试契约。
+这句话来自函数里的实际顺序。`hello` 没有写入状态，就不要为它编造失败契约。
 
 ## 声明注释说明契约
 
 包注释放在 `package` 声明前。导出声明的第一句话以标识符开头。私有函数也要写注释，只要它的名称和签名没有表达完整契约。
 
 ```go
-// Package plugin 将订阅源中的新文章推送到已授权的会话。
-package plugin
+// Package feed 读取订阅源并按发布顺序返回文章。
+package feed
 
-// New 创建一个独立的插件实例。
-// 每个实例持有自己的客户端和停止句柄。
-func New(client *Client) *Plugin {
-	return &Plugin{client: client}
+// NewClient 创建订阅源客户端，请求期限由每次调用的上下文决定。
+func NewClient(httpClient *http.Client) *Client {
+	return &Client{http: httpClient}
 }
 
 // Fetch 按从旧到新的顺序读取文章。
@@ -122,23 +126,24 @@ type Subscription struct {
 面向插件作者的入口，应展示一条最短的完整用法。示例包含初始化、注册、触发和错误处理，读者能看出结果从哪里产生。
 
 ```go
-func main() {
-	plugin := alonabot.NewPlugin("example")
-	plugin.Command("/hello", func(ctx context.Context, call alonabot.CommandCall) error {
-		return call.Reply(ctx, "Hello AlonaBot")
-	})
+package plugin
 
-	if err := plugin.Run(context.Background()); err != nil {
-		log.Fatal(err)
-	}
+import "github.com/AlonaBot/AlonaBot/sdk"
+
+// New 创建问候插件，每次调用返回独立的实例。
+func New() *sdk.Plugin {
+	p := sdk.NewPlugin()
+	p.Command("hello").Description("Say hello").Handle(func(c *sdk.CommandContext) error {
+		return c.Reply("Hello AlonaBot")
+	})
+	return p
 }
 ```
 
 代码旁边只解释读者需要作出的选择：
 
-- `/hello` 是用户输入的命令，回复通过当前调用的会话发送。
-- `Run` 持有插件进程的生命周期，返回错误表示进程无法继续服务。
-- 资源的关闭责任由 `Run` 的契约决定，示例不要凭空补充清理行为。
+- 命令路径写 `hello`，用户输入时带命令前缀 `/hello`，回复发回当前会话。
+- `alonabot run` 从 `New` 生成运行入口。需要自己写 `main` 时调用 `sdk.Run(New())`，返回的错误表示启动失败或连接意外断开。
 
 getter 和一句话已经说清的函数可以省略用法代码。创建插件、注册命令、发送消息、保存状态和停止实例等入口应保留一段完整示例。
 

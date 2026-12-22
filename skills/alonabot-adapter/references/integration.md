@@ -4,6 +4,16 @@
 
 - 标准文本实现 `SendText(ctx context.Context, to string, text message.TextSegment) (*message.SendResult, *errcode.Error)`。从 `to` 解析目标会话，调用平台，平台确认后才填 `PartAccepted`。会话实例和 `req.InstanceID` 对应，群 ID 与发言者 ID 分开。入站引用有快照时用 `message.ReferenceSegment.Snapshot` 传同目标 `ForwardItem`，出站省略快照。
 - 入站媒体实现 `adapter.PlatformFileReader.ReadPlatformFile`，按 fileID 与偏移读取。出站调用 `core.ReadMedia(ctx, token, offset, length)`，每次请求 1 B 至 1 MiB，先消费最后一块再检查 `eof`，继续时用返回的 `nextOffset`。平台要 URL 时用 `core.MediaURL`，核对有效期和平台可达性，避免记录带授权的地址。
+- 平台支持编辑、撤回、展开合并转发或命令菜单时，在实例上实现对应的可选接口。未实现的操作会返回 `errcode.Unsupported`。
+
+  | 平台能力 | 实例实现的接口 |
+  | --- | --- |
+  | 编辑已发送的消息 | `adapter.Editor` |
+  | 撤回消息 | `adapter.Deleter` |
+  | 读取合并转发或引用消息的节点 | `adapter.NodesReader` |
+  | 整体同步命令菜单 | `adapter.CommandSynchronizer` |
+  | 按范围和语言管理命令菜单 | `adapter.CommandMenuController` |
+
 - 用 `Registry.Support` 补充格式策略，`WithCombinations` 描述组合限制。`WithCheck` 只读检查，不做上传或发送。缺少决定性元数据时返回 unknown，真正发送前仍检查组合。声明与已实现方法保持一致。
 - 平台专有能力读[扩展指南](https://alonabot.github.io/docs/develop/adapter-extensions)。共享包只放具名数据类型和声明。以 `demo` 为例，消息用 `message.ExtensionFormat[Card]("demo.card", 1)` 和 `registry.Messages(adapter.Handle(card, (*instance).SendCard))`，事件用 `registry.Events(event.Event[Joined]("demo.joined", 1))`。动作用 `action.Action[Params, Result](name, version, scope)` 与 `registry.Actions(adapter.HandleAction(definition, handler))`，按平台动作真实范围选 scope。平台权限使用平台前缀，隐含关系保持无环。先验证允许和拒绝两种身份，再向插件公开动作。
 
