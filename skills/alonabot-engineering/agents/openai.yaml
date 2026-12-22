@@ -1,6 +1,6 @@
 interface:
   display_name: "AlonaBot 工程实践"
-  short_description: "指导插件和 Adapter 的 Go 设计、注释、测试、代码审查、Git 协作与版本维护。"
+  short_description: "指导插件和 Adapter 的职责划分、解耦、注释、测试、代码审查、Git 协作与版本维护。"
   default_prompt: "使用 $alonabot-engineering 按业务行为和维护成本审查这次组件改动。"
 policy:
   allow_implicit_invocation: true
