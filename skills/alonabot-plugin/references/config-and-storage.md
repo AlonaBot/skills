@@ -1,6 +1,6 @@
 # 配置与存储
 
-> AlonaBot 0.6.0-dev.0 · 最后更新 2026-12-07
+> AlonaBot 0.6.1 · 最后更新 2026-12-22
 
 ## 配置
 
@@ -14,7 +14,7 @@
 }
 ```
 
-配置按字段声明，无版本号与迁移列表。需要改名搬移旧值时，用 `p.OnConfigLoad(func(ctx context.Context, raw json.RawMessage) (json.RawMessage, error))` 做可重复的纯变换，保留未知键。SDK 随后补值、无损转换和校正，required 仍缺失时准备失败；普通 restart 要求完整结果与原快照一致。
+配置按字段声明，无版本号与迁移列表。需要改名搬移旧值时，用 `p.OnConfigLoad(func(ctx context.Context, raw json.RawMessage) (json.RawMessage, error))` 做可重复的纯变换，保留未知键。SDK 随后补值、无损转换和校正，required 仍缺失时准备失败；同代次 RESUME 要求完整结果与原快照一致。
 
 从 OnStart 开始读取 `p.Config()`；Handler 用 `c.Config()` 取得本次调用冻结的会话配置视图。`p.Sub(id).Config()` 读取 Schema 中同名 object 的基础配置。getter 与声明类型一致：
 
@@ -35,7 +35,7 @@ secret 仅用于 string/text，省略 default 与 options。Config 返回明文�
 
 ## 热更新
 
-字段声明 `"reload":"hot"` 并在根插件登记 `p.OnConfigChanged(func(ctx context.Context, change config.Change) error)`。`change` 提供 `Old`、`New`、`ChangedPaths`、前后修订；回调从 `change.New` 构建运行态，报错时保留旧运行态，成功后 SDK 发布快照。在途调用保留冻结视图，`p.ConfigRevision()` 查询基础配置修订。
+字段声明 `"reload":"hot"` 并在根插件登记 `p.OnConfigChanged(func(ctx context.Context, change config.Change) error)`。`change` 提供 `Old`、`New`、`ChangedPaths`、前后修订；回调从 `change.New` 构建运行态，报错时保留旧运行态，成功后 SDK 发布快照。在途调用保留冻结视图，修订号见 `change.PreviousRevision` 和 `change.Revision`。
 
 缺省为 restart；所有变化均为 hot 才执行一次热回调，混合变化通过重启共同生效。保存与应用分开；管理客户端保存时携带读取到的代次与修订，应用及结果核对沿用同一 `operation_id`，陈旧基线返回 409。显式 reload 保留候选代次流程。
 
@@ -44,11 +44,13 @@ secret 仅用于 string/text，省略 default 与 options。Config 返回明文�
 简单状态使用 `sdk/kv`：
 
 ```go
-err := kv.Set(c, "subscription/topic", []byte(topic))
+if err := kv.Set(c, "subscription/topic", []byte(topic)); err != nil {
+	return err
+}
 value, ok, err := kv.Get(c, "subscription/topic")
 ```
 
-`Get` 的 ok 表示键存在；`Delete` 删除，`List` 按前缀分页。KV 存入受管 SQLite，与业务数据一起按代次复制和回退。
+上面分别展示写和读，实际保存后无需立即回读。先处理读取错误，再判断存在性。`Get` 的 ok 表示键存在；`Delete` 删除，`List` 按前缀分页。KV 存入受管 SQLite，与业务数据一起按代次复制和回退。
 
 需要 SQL 时使用 `sqlitedb.Open(ctx)`，需要 ORM 时使用 `gormdb.Open(ctx)`，两者共享受管连接。迁移在 New 中二选一登记：`sqlitedb.Migrate(p, fn)` 或 `sqlitedb.Migrations(p, list)`；GORM 使用对应包入口。版本化 Migration 的 ID 非零、唯一且递增，Up 使用传入事务，已发布 ID 保持原含义。
 
@@ -56,4 +58,26 @@ reload/update 使用独立候选数据库，准备失败保留旧数据；同代
 
 ## 插件文件
 
-在就绪的 Handler 中通过 `sdk.PluginDataDir(c)` 取得插件数据目录，跨 restart 保留；更新回退保持文件现状。需要随代次回退的数据放 KV 或受管 SQLite。OnStart、OnReady 或停止后调用 PluginDataDir 会 panic，文件工作放在就绪之后执行。
+在就绪的 Handler 中通过 `component.DataDir(c)`（`sdk/component`）取得插件数据目录，跨 restart 保留；更新回退保持文件现状。需要随代次回退的数据放 KV 或受管 SQLite。传入就绪的上下文，缺少它会 panic。随包只读资源用 `component.PackageDir(c)`，无资源时先检查路径是否为空。
+
+## 例子：每次命令读取当前问候语
+
+先只保留上面 Schema 的 `greeting` 字段。在模板 `New` 返回前登记命令，使用会话视图，避免在构造时缓存全局值。
+
+```go
+p.Command("greet").Description("Show the configured greeting").Handle(func(c *sdk.CommandContext) error {
+	return c.Reply(c.Config().String("greeting"))
+})
+```
+
+在模板测试文件加入以下用例。会话覆盖另用两个不同配置的会话验证，确认基础值未被改写。
+
+```go
+func TestGreeting(t *testing.T) {
+	p := New()
+	h := plugintest.New(t).Plugin(p).Config(p, `{"greeting":"Hi"}`).Start()
+	h.Text(plugintest.Private("alice"), plugintest.User{ID: "alice"}, "/greet").RequireReply(t, "Hi")
+}
+```
+
+若只改了 Schema，`check` 成功后仍要跑 `alonabot test .`。例如声明 hot 却缺回调会在激活时报 `hot config fields require OnConfigChanged`。没有在线更新需求就保留默认重启行为。旧字段 `welcome` 改名时，只在缺少 `greeting` 且存在旧键时复制值，再删除已迁移的旧键。用已有新值、只有旧值和重复加载检查迁移，持久化升级见[配置](https://alonabot.github.io/docs/advanced/config)与[存储](https://alonabot.github.io/docs/tutorial/storage)。
