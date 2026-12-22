@@ -41,16 +41,7 @@ cp -R ~/src/alonabot-skills/skills/alonabot-* ~/.agents/skills/
 
 ## Claude.ai 与 Claude API
 
-Claude.ai：将一个技能目录压缩为 zip，在设置中的 Skills 上传。zip 内保留顶层技能目录，例如 `alonabot-plugin/SKILL.md` 及其 `references/`、`agents/`。在仓库根目录打包：
-
-```fish
-mkdir -p bin
-cd skills
-for name in alonabot-plugin alonabot-adapter alonabot-engineering
-    zip -r ../bin/$name.zip $name
-end
-cd ..
-```
+从[最新发行版](https://github.com/AlonaBot/skills/releases/latest)下载需要的技能：[alonabot-plugin.zip](https://github.com/AlonaBot/skills/releases/latest/download/alonabot-plugin.zip)、[alonabot-adapter.zip](https://github.com/AlonaBot/skills/releases/latest/download/alonabot-adapter.zip)、[alonabot-engineering.zip](https://github.com/AlonaBot/skills/releases/latest/download/alonabot-engineering.zip)。在 Claude.ai 设置中的 Skills 上传。zip 内保留顶层技能目录，也可以解压到上文各客户端的技能目录手动安装。
 
 Claude API：通过 Skills API 上传单个技能的文件集合，保留共同的顶层目录；取得 skill ID 后，在 Messages 的 `container.skills` 中以 `type: "custom"`、`skill_id` 和版本引用，并启用 code execution。上传与调用参数见 [Skills API](https://platform.claude.com/docs/en/api/beta/skills/create) 与 [接入指南](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/quickstart)。API 使用时将开发所需源码提供到执行环境。
 
@@ -66,6 +57,17 @@ sh scripts/skills.sh check --git
 claude plugin validate .
 ```
 
+技能的发行版本与 `VERSION` 相互独立。发布时把 CHANGELOG 的 `Unreleased` 条目移到 `## [版本] - 日期` 下，合并到 `main` 后推送同版本标签。CI 会检查技能、打包每个技能并创建 GitHub Release：
+
+```fish
+git switch main
+git pull --ff-only
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+推送标签前可运行 `sh scripts/release.sh v0.2.0`，在 `dist/` 查看压缩包和发布说明。
+
 检查覆盖技能元数据、版本日期、相对链接、Codex 元数据、Claude 市场清单与两份 README 技能表。维护约定见 [AGENTS.md](AGENTS.md)。
 
-用[五个新工程场景](evals/README.md)验证技能是否能指导开发、交付和后续修改。
+用[新工程场景](evals/README.md)验证技能是否能指导开发、交付和后续修改。

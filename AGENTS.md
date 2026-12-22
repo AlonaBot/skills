@@ -14,7 +14,8 @@
 ## 版本与日期
 
 - 不手改 `metadata.updated`、可见行和 README 表里的日期，用 `sh scripts/skills.sh stamp`；首次克隆后运行 `git config core.hooksPath .githooks`，提交时自动更新。
-- `VERSION` 是适用的 AlonaBot 版本，按对应版本的实现核对后修改；维护者指定 main 为版本基准时，在 README 写明。同时改 marketplace 的 `metadata.version` 并运行 `stamp --all`，在 CHANGELOG 记一条。
+- `VERSION` 是适用的 AlonaBot 版本，按对应版本的实现核对后修改；维护者指定 main 为版本基准时，在 README 写明。同时改 marketplace 的 `metadata.version` 并运行 `stamp --all`，在 CHANGELOG 的 `Unreleased` 记一条。
+- 技能的发行版本是 `v*` 标签，与 `VERSION` 独立。推送标签会公开发布，须先获得维护者授权，步骤见 README「维护」。
 
 ## 完成前检查
 
