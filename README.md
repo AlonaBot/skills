@@ -2,15 +2,15 @@
 
 [简体中文](README.zh-CN.md)
 
-Plugin development, platform integration, and protocol troubleshooting skills for AlonaBot **v0.6.0-dev.0**. The Core tag `v0.6.0-dev.0` pins source commit `787aafc`. Use matching Core, SDK, and CLI builds for wire protocol 2.0. Projects on stable v0.5.x should keep the skills revision for their v0.5.x SDK and follow that SDK's source and examples.
+For AlonaBot **v0.6.1**. Install all three skills together. Pair plugin or Adapter work with `alonabot-engineering` and check the existing SDK and CLI first. Remove any manually installed `alonabot-wire-protocol` directory when upgrading. Each component skill now covers its own troubleshooting.
 
 The skills share the Agent Skills `SKILL.md` format and include OpenAI Codex metadata and an Anthropic Claude Code marketplace entry. Skill instructions are written in Simplified Chinese.
 
 | Skill | Purpose | Last updated |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Plugins and Agent extensions: commands, messages, RPC, AI tools, HTTP, tasks, configuration, storage, testing, and packaging | 2026-12-07 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and account setup pages | 2026-12-07 |
-| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | Troubleshoot session errors during handshake, preparation, activation, and calls | 2026-12-07 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Build plugins and Agent extensions from a template, test, publish, troubleshoot and upgrade | 2026-12-22 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and account setup pages | 2026-12-22 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Google Go Style, design and comment review, test scope, Git, PRs and releases | 2026-12-22 |
 
 ## OpenAI Codex
 
@@ -24,7 +24,7 @@ mkdir -p ~/.agents/skills
 cp -R ~/src/alonabot-skills/skills/alonabot-* ~/.agents/skills/
 ```
 
-Invoke `$alonabot-plugin`, `$alonabot-adapter`, or `$alonabot-wire-protocol`, or let Codex select a skill based on the task. Restart Codex if a newly installed skill does not appear. See the [Codex documentation](https://developers.openai.com/codex/skills/).
+Invoke `$alonabot-plugin`, `$alonabot-adapter`, or `$alonabot-engineering`, or let Codex select a skill based on the task. Restart Codex if a newly installed skill does not appear. See the [Codex documentation](https://developers.openai.com/codex/skills/).
 
 ## Anthropic Claude Code
 
@@ -46,7 +46,7 @@ For Claude.ai, zip one skill directory and upload it under Skills in settings. K
 ```fish
 mkdir -p bin
 cd skills
-for name in alonabot-plugin alonabot-adapter alonabot-wire-protocol
+for name in alonabot-plugin alonabot-adapter alonabot-engineering
     zip -r ../bin/$name.zip $name
 end
 cd ..
@@ -67,3 +67,5 @@ claude plugin validate .
 ```
 
 Checks cover skill metadata, versions and dates, relative links, Codex metadata, the Claude marketplace manifest, and both README skill tables. See [AGENTS.md](AGENTS.md) for repository maintenance rules.
+
+Use the [five sample projects](evals/README.md) to check development, delivery, and maintenance guidance.

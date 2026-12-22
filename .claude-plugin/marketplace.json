@@ -5,18 +5,18 @@
   },
   "metadata": {
     "description": "Agent skills for developing plugins and adapters with AlonaBot",
-    "version": "0.6.0-dev.0"
+    "version": "0.6.1"
   },
   "plugins": [
     {
       "name": "alonabot-dev",
-      "description": "Write AlonaBot plugins and adapters and debug the wire protocol",
+      "description": "Write AlonaBot plugins and adapters and maintain Go components",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/alonabot-plugin",
         "./skills/alonabot-adapter",
-        "./skills/alonabot-wire-protocol"
+        "./skills/alonabot-engineering"
       ]
     }
   ]

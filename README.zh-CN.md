@@ -2,15 +2,15 @@
 
 [English](README.md)
 
-面向 AlonaBot **v0.6.0-dev.0** 的插件开发、平台接入与协议排查技能。Core 标签 `v0.6.0-dev.0` 固定源码提交 `787aafc`。传输协议为 2.0，开发时配套使用同一源码版本的 Core、SDK 和 CLI。仍使用稳定版 v0.5.x 的工程，请沿用对应 SDK 的技能修订，并查阅该 SDK 的源码和示例。
+面向 AlonaBot **v0.6.1**。建议一起安装三个技能，开发插件或 Adapter 时配合 `alonabot-engineering`。已有工程先核对实际 SDK 与 CLI。升级时如曾手动安装 `alonabot-wire-protocol`，请移走旧目录，常见故障现由对应组件技能处理。
 
 技能共用 Agent Skills 的 `SKILL.md` 格式，提供 OpenAI Codex 元数据与 Anthropic Claude Code 插件市场入口。技能正文使用简体中文。
 
 | 技能 | 用途 | 最后更新 |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 插件与 Agent 扩展：命令、消息、RPC、AI 工具、HTTP、任务、配置、存储、测试与打包 | 2026-12-07 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作与账号配置页 | 2026-12-07 |
-| [alonabot-wire-protocol](skills/alonabot-wire-protocol/SKILL.md) | 按握手、准备、激活与调用阶段排查会话错误 | 2026-12-07 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 从模板创建插件、实现命令与 Agent 扩展、测试、发布、排障与升级 | 2026-12-22 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作与账号配置页 | 2026-12-22 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Google Go Style、设计与注释审查、测试取舍、Git、PR 与版本维护 | 2026-12-22 |
 
 ## OpenAI Codex
 
@@ -24,7 +24,7 @@ mkdir -p ~/.agents/skills
 cp -R ~/src/alonabot-skills/skills/alonabot-* ~/.agents/skills/
 ```
 
-以 `$alonabot-plugin`、`$alonabot-adapter` 或 `$alonabot-wire-protocol` 调用，也可按任务自动选择。新安装后若未出现，重启 Codex。[Codex 官方说明](https://developers.openai.com/codex/skills/)。
+以 `$alonabot-plugin`、`$alonabot-adapter` 或 `$alonabot-engineering` 调用，也可按任务自动选择。新安装后若未出现，重启 Codex。[Codex 官方说明](https://developers.openai.com/codex/skills/)。
 
 ## Anthropic Claude Code
 
@@ -46,7 +46,7 @@ Claude.ai：将一个技能目录压缩为 zip，在设置中的 Skills 上传�
 ```fish
 mkdir -p bin
 cd skills
-for name in alonabot-plugin alonabot-adapter alonabot-wire-protocol
+for name in alonabot-plugin alonabot-adapter alonabot-engineering
     zip -r ../bin/$name.zip $name
 end
 cd ..
@@ -67,3 +67,5 @@ claude plugin validate .
 ```
 
 检查覆盖技能元数据、版本日期、相对链接、Codex 元数据、Claude 市场清单与两份 README 技能表。维护约定见 [AGENTS.md](AGENTS.md)。
+
+用[五个新工程场景](evals/README.md)验证技能是否能指导开发、交付和后续修改。
