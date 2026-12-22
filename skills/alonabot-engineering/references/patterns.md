@@ -272,7 +272,7 @@ func deliverNext(c *sdk.TaskContext) error {
 }
 ```
 
-同一条失败时怎么处理，按 `runtime.md` 的“调用失败和部分成功”决定，不要默认重发。完整例子见 [alonabot-plugin-github-cards](https://github.com/FlanChanXwO/alonabot-plugin-github-cards) 的 Webhook 队列。
+同一条失败时怎么处理，按 `runtime.md` 的“调用失败和部分成功”决定，不要默认重发。
 
 **不用的情况**：操作很快，失败后用户会自己再试一次，直接执行。
 

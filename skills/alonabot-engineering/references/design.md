@@ -18,7 +18,11 @@
 
 ## 插件内部怎么分
 
-开始保存数据，或出现第二个功能时，就使用下面的结构。只有一个无状态命令时留在 `plugin.go`。这两个条件能直接数出来，不需要预测插件以后会不会变大。
+开始保存数据，或出现第二个功能时，就使用下面的结构。只有一个无状态功能时留在 `plugin.go`。这两个条件能直接数出来，不需要预测插件以后会不会变大。
+
+围绕同一份数据的命令、按钮和任务算一个功能。`/todo set`、`/todo show`、`/todo done` 都操作待办，是一个功能。到点提醒有自己的时间和任务，是第二个功能。都没有数据时，按用户能否单独停用来分，例如“问候”和“掷骰子”是两个功能。
+
+已有工程保持原来的结构。新功能放进新的功能包，它的数据读写放进现有的存储位置，没有时新建 `internal/store`。改到的旧代码只做本次需要的修改，搬动其他文件前先征得用户同意。
 
 ```text
 plugin.go              New：创建共享依赖，注册各功能
@@ -68,11 +72,28 @@ func Init(c *http.Client) { client = c }
 func New() *sdk.Plugin {
 	p := sdk.NewPlugin()
 	client := &http.Client{}
-	feed.Register(p.Sub("feed"), client, source, time.Hour)
+	feed.Register(p.Sub("feed"), client)
 	release.Register(p.Sub("release"), client)
 	return p
 }
 ```
+
+`New` 执行时配置还没有准备好，此时调用 `p.Config()` 会 panic。客户端创建时不带配置，处理函数用 `c.Config()` 取出本次调用的值再传进去，配置更新后也会自动用上新值。
+
+```go
+// Register 登记搜索命令，client 不保存凭据。
+func Register(s *sdk.SubPlugin, client *Client) {
+	s.Command("search").Handle(func(c *sdk.CommandContext, args searchArgs) error {
+		title, err := client.Search(c, c.Config().String("search_token"), args.Query)
+		if err != nil {
+			return err
+		}
+		return c.Reply(title)
+	})
+}
+```
+
+必须长期保持的连接，在 `OnActivated` 里读配置并打开，保存到 `New` 创建的结构体，在 `OnStop` 里关闭。这时处理函数可能已经在执行，结构体要用锁保护连接，并处理连接尚未打开的情况。
 
 `store` 不需要保存连接。`kv`、`sqlitedb` 和 `gormdb` 都按传入的 `ctx` 找到当前插件的数据库，写成接收 `ctx` 的函数即可。包级只留常量、编译好的正则和 `pubsub.Topic` 这类不变的声明。
 

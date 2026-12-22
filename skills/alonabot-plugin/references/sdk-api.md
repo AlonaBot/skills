@@ -55,6 +55,6 @@ func registerLookup(p *sdk.Plugin) {
 
 ## 生命周期与维护
 
-`New` 只装配声明。`OnConfigLoad` 转换旧配置，`OnStart` 初始化依赖，`OnReady` 完成准备。需要主动调用 Core 的常驻工作放 `OnActivated`，此时处理函数可并发执行。收到取消就退出，避免等待 `OnStop` 才退出导致停机互等。见[生命周期](https://alonabot.github.io/docs/internals/lifecycle)。
+`New` 只装配声明。`OnConfigLoad` 转换旧配置，`OnStart` 校验配置和加载数据，期间打开的临时资源在返回前关闭，因为启动失败时 `OnStop` 可能不会执行。`OnReady` 完成准备。需要主动调用 Core 的常驻工作，以及要由 `OnStop` 关闭的连接，都放 `OnActivated`，此时处理函数可并发执行。收到取消就退出，避免等待 `OnStop` 才退出导致停机互等。见[生命周期](https://alonabot.github.io/docs/internals/lifecycle)。
 
 周期固定用 `p.Every("poll", interval).Handle(poll)`，每人独立提醒用 `task.Task[Reminder]("remind")` 配合 `p.OnTask` 注册，按稳定业务键调用声明的 `At`、`Every` 或 `Cron`，核对修改和取消后只留下预期实例。见[任务](https://alonabot.github.io/docs/advanced/schedule)。只有组件管理功能才需要[安装接口](https://alonabot.github.io/docs/advanced/packages)，调用 `packages.Install` 后同时检查影响范围、返回信息和错误，先确认用户授权及真实来源。
