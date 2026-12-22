@@ -16,7 +16,7 @@ metadata:
 ## 1. 建立工程
 
 1. 新项目优先使用 [官方插件模板](https://github.com/AlonaBot/alonabot-plugin-template)。在空目录展开模板快照，保留隐藏文件、排除模板 `.git`。已授权创建远程仓库时可使用 GitHub 的 Use this template 并克隆。轻量本地插件可以在现有 Go module 外运行 `alonabot init alonabot-plugin-todo`，再进入新目录。CLI 生成的工程没有模板的嵌入入口与发布工作流。见[工程结构](https://alonabot.github.io/docs/tutorial/project)。
-2. 修改 `go.mod` 中自己的 module、`cmd/` 下可执行目录及对应 import，保留 SDK 路径。更新 `plugin.yaml` 的 `id`、`name`、`author`、`description`、`version`、`source`。商店 ID 用 `alonabot-plugin-` 加小写字母、数字及单连字符分词。发布时 `source` 对应实际 `github.com/owner/repo`。同步 `.github/` 指派、README、许可证选择与示例测试。按作者需求裁剪托管设施，清除示例发行记录，保留 `Unreleased`。
+2. 修改 `go.mod` 中自己的 module、`cmd/` 下可执行目录及对应 import，保留 SDK 路径。更新 `plugin.yaml` 的 `id`、`name`、`author`、`description`、`version`、`source`。商店 ID 用 `alonabot-plugin-` 加小写字母、数字及单连字符分词。发布时 `source` 对应实际 `github.com/owner/repo`。同步 README、许可证选择与示例测试。按作者需求裁剪 `.github/` 工作流，清除示例发行记录，保留 `Unreleased`。
 3. 探测 Git 和父仓库。已有仓库保留历史与本地更改；新独立工程需要 Git 时 `git init -b main`，检查忽略规则。无 Git 时仍可本地开发。已有基线从最新目标分支建 `feat/主题` 或 `fix/主题`。提交、推送、开 PR 和发布按授权执行。
 4. 新工程默认最新稳定版，本技能示例核对到 `v0.6.1`。查 [Releases](https://github.com/AlonaBot/AlonaBot/releases) 后选择版本，核对模板与实际依赖。旧工程用 `go list -m -json github.com/AlonaBot/AlonaBot` 检查 Version、Replace 和 Dir，保留现有锁定。文档站示例若不同，以目标 SDK 源码、对应 CLI 模板和编译为准。开发分支新增入口须注明所需提交。
 
