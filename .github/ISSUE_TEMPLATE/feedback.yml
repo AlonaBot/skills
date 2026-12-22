@@ -1,0 +1,17 @@
+name: 技能反馈 / Skill feedback
+description: 反馈技能安装、触发或开发指引问题，也可建议新技能。Report installation, activation, or guidance issues, or suggest a skill.
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: 技能或任务 / Skill or task
+      description: 写明技能名称或希望完成的任务。Name the skill or describe the task you want it to support.
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: 问题或建议 / Problem or suggestion
+      description: 说明预期效果。遇到问题时，请附所用工具、脱敏后的提示词和实际结果。Describe the expected outcome. For issues, include the tool, a redacted prompt, and the actual result.
+    validations:
+      required: true
