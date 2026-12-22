@@ -1,6 +1,6 @@
 # 让下一位作者看懂代码
 
-读者通常从一个可见结果开始追代码，例如“发送一条回复”“保存一次配置”或“停止一个插件实例”。注释要帮助读者回答三个问题：函数保证什么，调用方还要做什么，失败后哪些状态仍然有效。先把名字和函数体写清楚，再补函数体无法表达的契约。
+读者通常从一个可见结果开始追代码，例如发送一条回复、保存一次配置或停止一个插件实例。注释要帮助读者回答三个问题：函数保证什么，调用方还要做什么，失败后哪些状态仍然有效。先把名字和函数体写清楚，再补函数体无法表达的契约。
 
 ## 先从真实调用路径开始
 
@@ -13,7 +13,7 @@ func (p *Plugin) HandleHello(ctx context.Context, event MessageEvent) error {
 }
 ```
 
-调用路径已经表达了“读取翻译并回复”。下面的行注释没有增加信息，应删除：
+调用路径已经表达了“读取翻译并回复”。下面的行注释只是复述代码：
 
 ```go
 // 获取问候语。
@@ -23,18 +23,18 @@ text := p.i18n.Text(event.Locale, "hello")
 return event.Session.Reply(ctx, text)
 ```
 
-调用方真正需要知道的是回复失败后发生了什么，注释应放在声明上：
+如果回复失败会影响游标、重试或持久化状态，注释应说明这些结果，并放在声明上：
 
 ```go
 // HandleHello 回复当前会话的本地化问候语。
-// 回复失败时不记录已发送状态，调用方可以安全地按原事件重试。
+// 调用方在收到错误后保留原事件，直到回复成功。
 func (p *Plugin) HandleHello(ctx context.Context, event MessageEvent) error {
 	text := p.i18n.Text(event.Locale, "hello")
 	return event.Session.Reply(ctx, text)
 }
 ```
 
-注释说明了调用后的行为，函数体保留了动作本身。这里不需要解释 `Text` 或 `Reply` 的名称已经表达的内容。
+这句话只有在调用方确实负责保留事件时才成立。若函数没有游标或发送状态，也不要为它编造重试契约。
 
 ## 声明注释说明契约
 
@@ -45,20 +45,19 @@ func (p *Plugin) HandleHello(ctx context.Context, event MessageEvent) error {
 package plugin
 
 // New 创建一个独立的插件实例。
-// 每个实例拥有自己的客户端和停止句柄，停止一个实例不会影响其他实例。
+// 每个实例持有自己的客户端和停止句柄。
 func New(client *Client) *Plugin {
 	return &Plugin{client: client}
 }
 
 // Fetch 按从旧到新的顺序读取文章。
-// 网络失败时返回已经读取的文章和错误，调用方根据投递结果决定是否推进游标。
+// 调用方根据返回的错误决定是否推进游标。
 func (c *Client) Fetch(ctx context.Context, cursor string) ([]Article, error) {
 	// ...
 	return nil, nil
 }
 
-// snapshot 返回配置的独立副本。
-// 调用方可以修改返回值，修改不会影响缓存中的配置。
+// snapshot 返回配置的副本，调用方可以修改返回值。
 func (p *Plugin) snapshot() Config {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
@@ -66,11 +65,11 @@ func (p *Plugin) snapshot() Config {
 }
 ```
 
-`Fetch` 的注释交代了排序、部分结果和游标责任。`snapshot` 的注释交代了返回值所有权。若实现只复制切片头，底层数组仍然共享，注释不能写成“独立副本”，应修正实现或明确共享范围。
+`Fetch` 说明了排序和游标责任，`snapshot` 说明了返回值的所有权。实现只复制切片头时，不能把它写成“返回副本”。应补齐复制逻辑，或明确说明共享数据的生命周期。
 
-## 注释要跟随返回值和所有权
+## 用返回值展示失败后的状态
 
-返回值的语义通常比参数名称更需要说明。看下面的调用方：
+返回值语义要结合调用方说明。下面的调用方在错误时直接返回，因此它只适用于“错误时没有可用文章”的契约：
 
 ```go
 articles, err := client.Fetch(ctx, cursor)
@@ -84,11 +83,11 @@ for _, article := range articles {
 }
 ```
 
-如果 `Fetch` 失败时仍可能返回文章，调用方就会丢失这些文章。函数契约必须与调用方一致，或者调用方必须处理部分结果。一个明确的实现可以这样写：
+如果实现还会返回部分文章和错误，调用方必须保留这些文章，函数签名也要让新的游标语义可见：
 
 ```go
 // Fetch 返回从 cursor 之后读取的文章和新的游标。
-// 返回错误时，articles 仍然是已成功解析的文章，nextCursor 只覆盖连续成功的范围。
+// 返回错误时，articles 仍是已经成功解析的文章，nextCursor 只覆盖连续成功的范围。
 func (c *Client) Fetch(ctx context.Context, cursor string) (articles []Article, nextCursor string, err error) {
 	for page := range c.pages(ctx, cursor) {
 		batch, pageCursor, err := c.readPage(page)
@@ -102,7 +101,9 @@ func (c *Client) Fetch(ctx context.Context, cursor string) (articles []Article, 
 }
 ```
 
-字段注释也要说明单位、零值和所有权。下面的信息足够支持调用方做决定：
+对应的调用方需要先处理已经读到的文章，再决定是否保存 `nextCursor`。注释中的每个保证都应能在实现、调用方或测试中找到依据。
+
+字段注释说明单位、零值和真正影响使用的约束：
 
 ```go
 type Subscription struct {
@@ -114,11 +115,11 @@ type Subscription struct {
 }
 ```
 
-`Title string // 标题` 只重复了类型和字段名，读者从声明已经知道这些信息。
+`Title string // 标题` 只重复了字段名，省略即可。
 
 ## 用函数示例解释 SDK 入口
 
-面向插件作者的入口，应该展示最短的完整用法。示例包含初始化、注册、触发和错误处理，读者复制后能看懂结果从哪里来。
+面向插件作者的入口，应展示一条最短的完整用法。示例包含初始化、注册、触发和错误处理，读者能看出结果从哪里产生。
 
 ```go
 func main() {
@@ -137,7 +138,7 @@ func main() {
 
 - `/hello` 是用户输入的命令，回复通过当前调用的会话发送。
 - `Run` 持有插件进程的生命周期，返回错误表示进程无法继续服务。
-- 退出时由 `Run` 负责关闭已登记的资源。
+- 资源的关闭责任由 `Run` 的契约决定，示例不要凭空补充清理行为。
 
 getter 和一句话已经说清的函数可以省略用法代码。创建插件、注册命令、发送消息、保存状态和停止实例等入口应保留一段完整示例。
 
@@ -158,9 +159,9 @@ for _, article := range articles {
 }
 ```
 
-注释解释了为什么提前返回。它没有重复“判断 `firstSync`”或“调用 `saveCursor`”。
+注释解释了为什么提前返回，没有重复“判断 `firstSync`”或“调用 `saveCursor`”。
 
-复杂流程可以标出少数有业务意义的阶段：
+复杂流程只标出少数有业务意义的阶段：
 
 ```go
 // 先验证全部目标，避免只更新前几个目标后才发现配置无效。
@@ -168,7 +169,7 @@ if err := validateTargets(targets); err != nil {
 	return err
 }
 
-// 只推进连续成功的范围，重启后会从第一个失败目标重试。
+// 只推进连续成功的范围，重启后从第一个失败目标重试。
 for _, target := range targets {
 	if err := updateTarget(ctx, target); err != nil {
 		return fmt.Errorf("update target %q: %w", target.ID, err)
@@ -180,7 +181,7 @@ for _, target := range targets {
 
 ## 反例要展示故障结果
 
-只写“不要这样”无法帮助读者识别风险。反例要带上最小函数和可观察后果。
+反例要包含最小函数和可观察后果，帮助读者判断同类代码是否存在风险。
 
 ### 反例：注释承诺了实现没有提供的保证
 
@@ -193,18 +194,18 @@ func (p *Plugin) snapshot() Config {
 }
 ```
 
-如果 `Config` 含有切片或 map，调用方修改返回值仍可能改动缓存。修复方式是复制嵌套数据，或把注释改成真实的共享契约：
+`Config` 含有切片或 map 时，结构体复制只会复制这些字段的引用。调用方修改返回值可能改动缓存。修复应落在实现上：
 
 ```go
-// snapshot 返回当前配置的只读视图，调用方不得修改其中的切片和 map。
+// snapshot 返回配置的独立副本。
 func (p *Plugin) snapshot() Config {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	return p.config
+	return p.config.Clone()
 }
 ```
 
-公共 API 更适合返回独立副本，因为所有权更容易被调用方正确使用。
+如果确实需要共享视图，应通过类型或 API 设计表达只读语义。把“调用方不得修改”写进普通返回值的注释，约束很容易被忽略。
 
 ### 反例：注释描述了旧实现
 
@@ -216,7 +217,7 @@ func (f *File) Save(config Config) error {
 }
 ```
 
-实际顺序是先更新内存，再写文件。写文件失败后，内存已经变化，原注释会误导排障。注释应改为真实后果，或者先调整实现：
+实际顺序是先更新内存，再写文件。写文件失败后，内存已经变化，原注释会误导排障。若契约要求失败后内存保持原值，应调整实现：
 
 ```go
 // Save 写入配置文件后更新内存快照。
@@ -244,10 +245,10 @@ func process(article Article) error {
 }
 ```
 
-这些注释没有告诉读者保存的目的、重复文章的行为或错误后的状态。可以先给函数和关键分支命名，再补真实契约：
+这些注释没有说明保存的目的、重复文章的行为或错误后的状态。可以先给函数命名，再为确实存在的业务契约补声明注释：
 
 ```go
-// storeArticle 保存可投递文章。重复 ID 保持已有文章不变。
+// storeArticle 保存可投递文章。
 func storeArticle(article Article) error {
 	if article.Title == "" {
 		return errors.New("missing article title")
@@ -256,30 +257,29 @@ func storeArticle(article Article) error {
 }
 ```
 
-如果“重复 ID 保持不变”无法从 `Save` 的实现确认，就不要写进注释，应先检查调用方、存储实现和测试。
+只有在 `Save` 的实现或测试确认重复 ID 的行为后，才把这项行为写入注释。
 
 ## 并发、取消和清理要写出责任边界
 
-并发安全和资源所有权很少能从短函数名看出来。注释要说明谁持锁、谁关闭资源、取消后是否完成清理。
+并发安全和资源所有权很少能从短函数名看出来。注释只写调用方必须知道的责任：
 
 ```go
 // Run 启动轮询并阻塞到 ctx 取消或任务失败。
-// 返回前会等待当前请求结束并关闭 HTTP 响应体。
-// 调用方负责取消 ctx，不应再次调用 Run。
+// 返回前等待当前请求结束。
 func (p *Plugin) Run(ctx context.Context) error {
 	// ...
 	return nil
 }
 
-// updateCache 在调用期间持有写锁，调用方不需要额外加锁。
-// loader 不得访问 p.cache，避免在锁内重入。
+// updateCache 在调用期间持有写锁。
+// loader 只读取外部数据，不访问 p.cache。
 func (p *Plugin) updateCache(loader func() (Config, error)) error {
 	// ...
 	return nil
 }
 ```
 
-如果取消会留下未提交的游标或未关闭的进程，也要写清楚这些结果。不要用“线程安全”“支持优雅退出”这类无法验证的概括词替代具体契约。
+“线程安全”“支持优雅退出”这类概括词无法帮助调用方做决定。应说明锁的范围、资源关闭时机、取消后的状态或回调限制，并且每句话都要有实现依据。
 
 ## 交付前检查注释是否仍然正确
 
@@ -291,4 +291,4 @@ func (p *Plugin) updateCache(loader func() (Config, error)) error {
 4. 导出入口是否有一段能说明输入、调用和可见结果的完整示例。
 5. 注释是否只解释函数体无法表达的契约，删除逐行复述代码的句子。
 
-真正有用的注释通常能让读者少追一个调用方，或避免一次会丢数据、重复发送、泄漏资源的修改。若注释不能支持这样的判断，优先改名字、函数结构或测试，再决定是否保留注释。
+真正有用的注释能让读者少追一个调用方，或避免一次会丢数据、重复发送、泄漏资源的修改。若注释无法支持这样的判断，优先改名字、函数结构或测试，再决定是否保留注释。
