@@ -2,15 +2,15 @@
 
 [简体中文](README.zh-CN.md)
 
-For AlonaBot **v0.6.1**. Install all three skills together. Pair plugin or Adapter work with `alonabot-engineering` and check the existing SDK and CLI first. Remove any manually installed `alonabot-wire-protocol` directory when upgrading. Each component skill now covers its own troubleshooting.
+For AlonaBot **v0.7.0**. Install all three skills together. Pair plugin or Adapter work with `alonabot-engineering` and check the existing SDK and CLI first. Remove any manually installed `alonabot-wire-protocol` directory when upgrading. Each component skill now covers its own troubleshooting.
 
 The skills share the Agent Skills `SKILL.md` format and include OpenAI Codex metadata and an Anthropic Claude Code marketplace entry. Skill instructions are written in Simplified Chinese.
 
 | Skill | Purpose | Last updated |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Build plugins and Agent extensions from a template, test, publish, troubleshoot and upgrade | 2026-12-22 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and account setup pages | 2026-12-22 |
-| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Responsibilities and package layout, decoupling, comments, test scope, Git, PRs and releases | 2026-12-22 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Build plugins and Agent extensions from a template, test, publish, troubleshoot and upgrade | 2026-12-23 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and sign-in pages | 2026-12-23 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Responsibilities and package layout, decoupling, comments, test scope, Git, PRs and releases | 2026-12-23 |
 
 ## OpenAI Codex
 

@@ -265,7 +265,7 @@ func deliverNext(c *sdk.TaskContext) error {
 	if err != nil || !ok {
 		return err
 	}
-	if err := send.SendText(c, job.Session, job.Text); err != nil {
+	if err := send.Text(c, job.Session, job.Text); err != nil {
 		return err
 	}
 	return store.FinishJob(c, job.ID)
