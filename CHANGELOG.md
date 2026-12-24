@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- 技能适用版本更新为 AlonaBot `v0.7.0`。插件和 Adapter 须用新 SDK 重新构建。
+- 权限统一用 `.Permission(...)` 声明。补充 RPC 与工具的调用方条件、HTTP 的请求条件，工具省略条件时无法启动。
+- 扩展页面改在 `plugin.yaml` 的 `pages` 声明。扫码登录改为普通页面，凭据由 Adapter 自己保存。
+- Adapter 示例改用 `adapter.Context` 与 `Emit`，补充 `adapter/format`、`command/menu` 和断线上报的用法。
+- 发送、任务、模型和主动对话示例改用新的函数与包名，安装命令改为 `alonabot plugin install`。
+
 ## [0.1.0] - 2026-12-22
 
 - 推送版本标签时自动发布，每个技能提供一个可直接安装或上传的 zip。

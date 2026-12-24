@@ -205,7 +205,7 @@ func TestTodo(t *testing.T) {
 
 ## 让 Agent 查询静态帮助
 
-用户询问“如何查看待办”时，提供只读帮助工具。将以下代码放到 `internal/help/tool.go`，包名为 `help`，导入 `github.com/AlonaBot/AlonaBot/sdk` 与 `github.com/AlonaBot/AlonaBot/sdk/tool`，在 `New` 调用 `help.Register(p.Sub("help"))`。工具返回结构化数据，未知主题由 `Found` 区分。无需读取真实用户的待办。
+用户询问“如何查看待办”时，提供只读帮助工具。将以下代码放到 `internal/help/tool.go`，包名为 `help`，导入 `github.com/AlonaBot/AlonaBot/sdk`、`github.com/AlonaBot/AlonaBot/sdk/permission/caller` 与 `github.com/AlonaBot/AlonaBot/sdk/tool`，在 `New` 调用 `help.Register(p.Sub("help"))`。工具返回结构化数据，未知主题由 `Found` 区分。无需读取真实用户的待办。
 
 ```go
 type helpQuery struct {
@@ -227,7 +227,7 @@ func lookupHelp(_ *sdk.ToolContext, q helpQuery) (helpResult, error) {
 // Register 登记命令查询工具。
 func Register(s *sdk.SubPlugin) {
 	s.Tool("lookup_help").Description("Look up a command by topic").
-		Effect(tool.ReadOnly).Access(tool.AccessAllowlist, "@agent").Handle(lookupHelp)
+		Effect(tool.ReadOnly).Permission(caller.ID("@agent")).Handle(lookupHelp)
 }
 ```
 

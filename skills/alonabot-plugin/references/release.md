@@ -9,12 +9,12 @@
 | stdio 首帧错误 | stdout 混入打印或第三方日志，改用 stderr 的 `slog` | 在 `alonabot run` 原命令加 `--stdio` 验证 |
 | protocol major version mismatch | Core、CLI 和组件 SDK 是否配套，是否仍安装旧归档 | 用相同版本重建并离线激活 |
 | CONFIG / MIGRATION | 必填值、字段类型、迁移顺序与旧数据 | 旧库副本升级及失败恢复，保留原库 |
-| REGISTER | 服务名前缀与插件 ID 不一致、重复路由、漏掉 Handle、类型 Schema、嵌入资源 | 核对 `test` 输出的命令与路由 |
+| REGISTER | 服务名前缀与插件 ID 不一致、重复路由、漏掉 Handle、工具没有声明 `Permission`、类型 Schema、嵌入资源 | 核对 `test` 输出的命令与路由 |
 | 无回复或重复回复 | 权限、命令前缀、消息监听是否也消费命令，是否既 Reply 又自动返回 | 同一输入只收到预期回复 |
 | PLUGIN_NOT_READY / NO_DEFAULT_TARGET | Core 调用时机、后台任务是否保存了目标 SID | 激活后触发同一任务 |
 | CANCELLED / DEADLINE_EXCEEDED | 请求剩余期限、阻塞 I/O、已有副作用 | 取消后能退出，保留已确认回执 |
 | CALL_CYCLE / 工具被拒 | RPC 回调环、工具名、调用方、权限及确认策略 | 分别演练允许和拒绝路径 |
-| HTTP 401 | 管理会话与公开回调的验证方式 | 合法请求可用，未授权请求保持拒绝 |
+| HTTP 401 / 403 | 401 是没有管理登录或回调验证失败，403 是请求不来自本插件页面。核对路由的 `request` 条件 | 合法请求可用，未授权请求保持拒绝 |
 
 仍涉及传输实现时查[协议说明](https://alonabot.github.io/docs/internals/wire-protocol)和目标版本源码，提交问题时附最小复现与脱敏日志。
 
@@ -24,16 +24,16 @@
 
 ```fish
 # 终端一
-alonabot --console --data-dir ./data/release-check --listen 127.0.0.1:17650
+alonabot run --console --data-dir ./data/release-check --listen 127.0.0.1:17650
 ```
 
 ```fish
 # 终端二，工作目录与终端一相同
-alonabot install bin/alonabot-plugin-hello-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
-alonabot enable alonabot-plugin-hello --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot plugin install bin/alonabot-plugin-hello-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot plugin enable alonabot-plugin-hello --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
 ```
 
-核对来源后确认安装。新安装的组件可能显示 `Installed`、`Enabled:false`，启用后再回第一个终端发 `/hello`。验证后按 Ctrl-C 停止，用同一命令和数据目录重启，检查插件与持久化状态。升级已有组件先备份，查 `alonabot update --help` 和 `alonabot rollback --help` 确认目标版本的操作方式。
+核对来源后确认安装。新安装的组件可能显示 `Installed`、`Enabled:false`，启用后再回第一个终端发 `/hello`。验证后按 Ctrl-C 停止，用同一命令和数据目录重启，检查插件与持久化状态。升级已有组件先备份，查 `alonabot plugin update --help` 和 `alonabot plugin rollback --help` 确认目标版本的操作方式。
 
 ## 交付到哪里
 

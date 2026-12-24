@@ -113,7 +113,7 @@ func (s *Settings) snapshot() Config {
 ```go
 // push 先保存进度再发送，中断时可能漏发一条。
 func push(ctx context.Context, session string, article Article) error {
-	if err := send.SendText(ctx, session, article.Title); err != nil {
+	if err := send.Text(ctx, session, article.Title); err != nil {
 		return err
 	}
 	return store.SaveProgress(ctx, session, article.ID)

@@ -1,15 +1,15 @@
 ---
 name: alonabot-plugin
 description: 从零创建、修改、测试、排障或发布 AlonaBot Go 插件，包括命令、消息、Agent 扩展、HTTP、RPC、任务、配置和存储。对接聊天平台用 alonabot-adapter。
-compatibility: AlonaBot 0.6.1；Go 1.27.1+，按工程 go.mod 选择工具链。
+compatibility: AlonaBot 0.7.0；Go 1.27.1+，按工程 go.mod 选择工具链。
 metadata:
-  alonabot-version: "0.6.1"
-  updated: "2026-12-22"
+  alonabot-version: "0.7.0"
+  updated: "2026-12-23"
 ---
 
 # 开发 AlonaBot 插件
 
-> AlonaBot 0.6.1 · 最后更新 2026-12-22
+> AlonaBot 0.7.0 · 最后更新 2026-12-23
 
 新建项目先约定一条可演示的输入和输出。例如 `/todo set 买牛奶` 后同一用户能读回，其他会话看不到。确认谁可操作、状态属于谁、失败或重启后保留什么。已有项目从涉及的步骤进入，先读仓库约定、当前 diff 与相关测试。配合 `alonabot-engineering` 处理 Go 风格、注释、Git、审查与版本管理；单独安装时遵循项目约定和 Google Go Style，按业务拆分，围绕可观察结果验证。
 
@@ -18,14 +18,14 @@ metadata:
 1. 新项目优先使用 [官方插件模板](https://github.com/AlonaBot/alonabot-plugin-template)。在空目录展开模板快照，保留隐藏文件、排除模板 `.git`。已授权创建远程仓库时可使用 GitHub 的 Use this template 并克隆。轻量本地插件可以在现有 Go module 外运行 `alonabot init alonabot-plugin-todo`，再进入新目录。CLI 生成的工程没有模板的嵌入入口与发布工作流。见[工程结构](https://alonabot.github.io/docs/tutorial/project)。
 2. 修改 `go.mod` 中自己的 module、`cmd/` 下可执行目录及对应 import，保留 SDK 路径。更新 `plugin.yaml` 的 `id`、`name`、`author`、`description`、`version`、`source`。商店 ID 用 `alonabot-plugin-` 加小写字母、数字及单连字符分词。发布时 `source` 对应实际 `github.com/owner/repo`。同步 README、许可证选择与示例测试。按作者需求裁剪 `.github/` 工作流，清除示例发行记录，保留 `Unreleased`。
 3. 探测 Git 和父仓库。已有仓库保留历史与本地更改；新独立工程需要 Git 时 `git init -b main`，检查忽略规则。无 Git 时仍可本地开发。已有基线从最新目标分支建 `feat/主题` 或 `fix/主题`。提交、推送、开 PR 和发布按授权执行。
-4. 新工程默认最新稳定版，本技能示例核对到 `v0.6.1`。查 [Releases](https://github.com/AlonaBot/AlonaBot/releases) 后选择版本，核对模板与实际依赖。旧工程用 `go list -m -json github.com/AlonaBot/AlonaBot` 检查 Version、Replace 和 Dir，保留现有锁定。文档站示例若不同，以目标 SDK 源码、对应 CLI 模板和编译为准。开发分支新增入口须注明所需提交。
+4. 新工程默认最新稳定版，本技能示例核对到 `v0.7.0`。查 [Releases](https://github.com/AlonaBot/AlonaBot/releases) 后选择版本，核对模板与实际依赖。旧工程用 `go list -m -json github.com/AlonaBot/AlonaBot` 检查 Version、Replace 和 Dir，保留现有锁定。文档站示例若不同，以目标 SDK 源码、对应 CLI 模板和编译为准。开发分支新增入口须注明所需提交。
 
 新工程需对齐到示例版本时，在工程目录执行以下命令。`go install` 会写入 Go 的可执行目录，已有其他版本时用项目独立的 `GOBIN` 并确认实际运行路径。
 
 ```fish
-go get github.com/AlonaBot/AlonaBot@v0.6.1
+go get github.com/AlonaBot/AlonaBot@v0.7.0
 go mod tidy
-env GOTOOLCHAIN=(go env GOVERSION) go install github.com/AlonaBot/AlonaBot/cmd/alonabot@v0.6.1
+env GOTOOLCHAIN=(go env GOVERSION) go install github.com/AlonaBot/AlonaBot/cmd/alonabot@v0.7.0
 ```
 
 ## 2. 先跑通一条真实交互
