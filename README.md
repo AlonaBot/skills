@@ -2,15 +2,15 @@
 
 [简体中文](README.zh-CN.md)
 
-For AlonaBot **v0.7.0**. Install all three skills together. Pair plugin or Adapter work with `alonabot-engineering` and check the existing SDK and CLI first. Remove any manually installed `alonabot-wire-protocol` directory when upgrading. Each component skill now covers its own troubleshooting.
+For AlonaBot **v0.7.0**. Install all three skills together to cover all four component roles (`plugin`, `agent`, `webui`, `adapter`), hot-dev debugging, capability-probed live E2E, and release workflows. Pair component work with `alonabot-engineering` and check the existing SDK and CLI first. Remove any manually installed `alonabot-wire-protocol` directory when upgrading. Each component skill now covers its own troubleshooting.
 
 The skills share the Agent Skills `SKILL.md` format and include OpenAI Codex metadata and an Anthropic Claude Code marketplace entry. Skill instructions are written in Simplified Chinese.
 
 | Skill | Purpose | Last updated |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | Build plugins and Agent extensions from a template, test, publish, troubleshoot and upgrade | 2026-12-23 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, and sign-in pages | 2026-12-23 |
-| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Responsibilities and package layout, decoupling, comments, test scope, Git, PRs and releases | 2026-12-23 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | End-to-end automated development, hot-dev, live E2E, and release for `plugin`, `agent`, and `webui` components | 2026-12-26 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, sign-in pages, hot-dev, and live E2E | 2026-12-26 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Responsibilities across all component roles, native feature discovery, decoupling, testing tiers, Git, PRs and releases | 2026-12-26 |
 
 ## OpenAI Codex
 

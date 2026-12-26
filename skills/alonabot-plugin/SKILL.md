@@ -1,26 +1,35 @@
 ---
 name: alonabot-plugin
-description: 从零创建、修改、测试、排障或发布 AlonaBot Go 插件，包括命令、消息、Agent 扩展、HTTP、RPC、任务、配置和存储。对接聊天平台用 alonabot-adapter。
-compatibility: AlonaBot 0.7.0；Go 1.27.1+，按工程 go.mod 选择工具链。
+description: 全自动创建、修改、热开发调试、端到端联调、排障或发布 AlonaBot 组件，覆盖 plugin、agent 与 webui 三类角色（包括命令、消息、工具、Agent 编排、WebUI 控制台、扩展页、HTTP、RPC、任务、配置和存储）。对接聊天平台用 alonabot-adapter。
+compatibility: AlonaBot 0.7.0；Go 1.27.1+（WebUI 另按 package.json 选择 Node 工具链）。
 metadata:
   alonabot-version: "0.7.0"
-  updated: "2026-12-23"
+  updated: "2026-12-26"
 ---
 
-# 开发 AlonaBot 插件
+# 开发 AlonaBot 组件（Plugin / Agent / WebUI）
 
-> AlonaBot 0.7.0 · 最后更新 2026-12-23
+> AlonaBot 0.7.0 · 最后更新 2026-12-26
 
-新建项目先约定一条可演示的输入和输出。例如 `/todo set 买牛奶` 后同一用户能读回，其他会话看不到。确认谁可操作、状态属于谁、失败或重启后保留什么。已有项目从涉及的步骤进入，先读仓库约定、当前 diff 与相关测试。配合 `alonabot-engineering` 处理 Go 风格、注释、Git、审查与版本管理；单独安装时遵循项目约定和 Google Go Style，按业务拆分，围绕可观察结果验证。
+用户只需说明“想做什么”或“修什么”，由 AI 自动推进全流程：识别目录与组件角色 → **主动查核锁定 SDK 的原生高阶特性** → 建工程或接入现有仓库 → 编码与单测 → **默认热开发模式调试** → **询问一次是否做真实联调** → 打包验证与受控交付。仅在需求有歧义、开启真实联调前（只问一次）和对外不可逆操作（push、PR、推送 `v*` 标签、商店提交）时向用户确认。完整编排与能力探测细则见[全自动化开发、热调试与真实联调](references/autopilot-e2e.md)。
 
-## 1. 建立工程
+对接聊天平台时转用 `alonabot-adapter`；代码职责划分、分包、注释、测试取舍与 Git/PR 规范配合 `alonabot-engineering`。
 
-1. 新项目优先使用 [官方插件模板](https://github.com/AlonaBot/alonabot-plugin-template)。在空目录展开模板快照，保留隐藏文件、排除模板 `.git`。已授权创建远程仓库时可使用 GitHub 的 Use this template 并克隆。轻量本地插件可以在现有 Go module 外运行 `alonabot init alonabot-plugin-todo`，再进入新目录。CLI 生成的工程没有模板的嵌入入口与发布工作流。见[工程结构](https://alonabot.github.io/docs/tutorial/project)。
-2. 修改 `go.mod` 中自己的 module、`cmd/` 下可执行目录及对应 import，保留 SDK 路径。更新 `plugin.yaml` 的 `id`、`name`、`author`、`description`、`version`、`source`。商店 ID 用 `alonabot-plugin-` 加小写字母、数字及单连字符分词。发布时 `source` 对应实际 `github.com/owner/repo`。同步 README、许可证选择与示例测试。按作者需求裁剪 `.github/` 工作流，清除示例发行记录，保留 `Unreleased`。
-3. 探测 Git 和父仓库。已有仓库保留历史与本地更改；新独立工程需要 Git 时 `git init -b main`，检查忽略规则。无 Git 时仍可本地开发。已有基线从最新目标分支建 `feat/主题` 或 `fix/主题`。提交、推送、开 PR 和发布按授权执行。
-4. 新工程默认最新稳定版，本技能示例核对到 `v0.7.0`。查 [Releases](https://github.com/AlonaBot/AlonaBot/releases) 后选择版本，核对模板与实际依赖。旧工程用 `go list -m -json github.com/AlonaBot/AlonaBot` 检查 Version、Replace 和 Dir，保留现有锁定。文档站示例若不同，以目标 SDK 源码、对应 CLI 模板和编译为准。开发分支新增入口须注明所需提交。
+## 1. 识别角色与主动发现原生特性
 
-新工程需对齐到示例版本时，在工程目录执行以下命令。`go install` 会写入 Go 的可执行目录，已有其他版本时用项目独立的 `GOBIN` 并确认实际运行路径。
+1. **入口与角色路由**：已有仓库先读 `plugin.yaml`、`go.mod` / `package.json`、仓库约定、当前 diff 与相关测试，只按本次需求增量修改。新项目按目标选择 `role`：
+   - 常规功能、命令、工具、Webhook、定时任务或插件扩展页 → `role: plugin`（继续本页）；
+   - 自研或替换 AI 编排引擎与模型服务 → `role: agent`，先读[开发 Agent 组件](references/agent.md)；
+   - 自研或修改管理控制台 → `role: webui`，先读[开发 WebUI 组件](references/webui.md)。
+2. **先查原生高阶特性，再写设计**：不要凭记忆只写平铺的最小实现。设计配置 Schema、清单或交互前，用 `SDK_DIR=$(go list -m -f '{{.Dir}}' github.com/AlonaBot/AlonaBot)` 与 `go doc` 速查当前锁定 SDK 的真实契约（例如 `contracts/configschema/declaration.go` 中的 `condition`、`options_from`、`template_list`、`slider`、`editor_mode`、`profile`、`reload`，以及 `sdk/render`、`sdk/button`、`sdk/continuation`、`sdk/ai/decide`、`sdk/tool` 等），能明显改善体验就积极选用。雷达表见[全自动化开发、热调试与真实联调](references/autopilot-e2e.md)。
+
+## 2. 建立或接入工程
+
+1. **新工程脚手架**：
+   - Go 插件优先使用 [官方插件模板](https://github.com/AlonaBot/alonabot-plugin-template)（保留隐藏文件、排除模板 `.git`；已授权建远程仓可用 Use this template），或在 Go module 外运行 `alonabot init <dir>`。见[工程结构](https://alonabot.github.io/docs/tutorial/project)。
+   - Agent 与 WebUI 可运行 `alonabot init <dir> --role agent` / `alonabot init <dir> --role webui`，或参照官方 `alonabot-agent` / `alonabot-webui` 仓库结构。
+2. **身份与版本对齐**：修改 `go.mod`、`cmd/`（如有）与 `plugin.yaml` 的 `id`、`name`、`author`、`description`、`version`、`source`（商店 ID 用 `alonabot-plugin-` / `alonabot-agent-` / `alonabot-webui-` 前缀，发布时 `source` 对应实际 `github.com/owner/repo`）。新工程默认最新稳定版（本文核对到 `v0.7.0`）；旧工程保留 `go list -m -json github.com/AlonaBot/AlonaBot` 锁定的版本，以目标 SDK 源码与本地编译为准。
+3. **Git 探测**：已有仓库保留历史并从最新目标分支建 `feat/主题` 或 `fix/主题`；新独立工程按需 `git init -b main` 并核对 `.gitignore`。
 
 ```fish
 go get github.com/AlonaBot/AlonaBot@v0.7.0
@@ -28,18 +37,18 @@ go mod tidy
 env GOTOOLCHAIN=(go env GOVERSION) go install github.com/AlonaBot/AlonaBot/cmd/alonabot@v0.7.0
 ```
 
-## 2. 先跑通一条真实交互
+## 3. 实现与默认热开发调试
 
-在模板先运行 `go test ./...`，再用 `go run ./cmd/alonabot-plugin-todo`（替换为实际目录）输入 `/hello`。轻量工程用 `alonabot run . --data-dir ./data`。开发目录默认热重载。入口 `package plugin` 导出 `New() *sdk.Plugin`，CLI 负责生成进程入口。保留模板的 `component.FromFS(projectFiles)` 供普通 Go 测试和嵌入运行使用，新增翻译或随包资源同步 `//go:embed`。每次 `New` 创建独立状态，构造期注册，禁止在加载时发消息或拉取订阅。
+- **Go 组件（`plugin` / `agent`）**：入口 `package plugin` 导出 `New() *sdk.Plugin`，每次 `New` 创建独立状态并在构造期注册，禁止加载时发消息或拉取订阅；保留模板 `component.FromFS(projectFiles)` 与 `//go:embed`。默认使用 `alonabot run . --data-dir <dir> --log-level debug`（`--reload=true` 自动热重载源码、清单、Schema、`i18n/`、`pages.dir` 与配置）。复用用户现有 Core 数据目录时注意 `core.lock` 交接规则，详见[全自动化开发、热调试与真实联调](references/autopilot-e2e.md)。
+- **WebUI 组件（`webui`）**：SPA 前端默认保持 Core 运行并用 DevServer（如 Vite）代理 `/api`、`/plugins`、`/plugin-pages`（改写 `Origin`）做 HMR；纯静态 WebUI 直接 `alonabot run <dir> --data-dir <dir>`。详见[开发 WebUI 组件](references/webui.md)。
+- **按需查阅参考**：
+  - 从零开发与用户隔离示例：[待办与只读工具示例](references/examples.md)
+  - 命令、事件、权限、多轮、任务、RPC、HTTP、工具与 Agent 调用：[场景与 SDK 用法](references/sdk-api.md)
+  - Schema 配置、条件字段、热更新、KV、SQLite 与数据目录：[配置与存储](references/config-and-storage.md)
+  - 定时订阅、外部请求与去重：[RSS 示例](references/polling.md)
 
-- 从零开发可跟着[待办与只读工具示例](references/examples.md)替换 hello、测试和翻译，验证用户隔离。仅在需要时增加配置、存储和后台活动。
-- 开始保存数据或增加第二个功能时，每个功能放一个 `internal/<功能>` 包，读写数据集中到 `internal/store`，`plugin.go` 只创建依赖并注册。入口处理参数和回复，业务规则写在同包的另一个文件。已有工程只让新功能这样做，旧代码不搬动。细则见 `alonabot-engineering`。
-- 处理消息、权限、多轮、任务、RPC、HTTP、工具和 Agent 时读[场景与 SDK 用法](references/sdk-api.md)。先选入口，再核对上下文和失败结果。
-- 为会话定制、保存数据或升级旧库时读[配置与存储](references/config-and-storage.md)。
-- 订阅、外部请求和去重见[RSS 示例](references/polling.md)。
+## 4. 验证、真实联调与交付
 
-## 3. 验证、交付和维护
-
-用 `gofmt` 格式化改动，按风险运行 `go vet ./...`、`go test ./...`，并发改动加 `-race`。通过 `alonabot check .` 检查声明，`alonabot test .` 检查离线激活，`alonabot build .` 构建组件。测试 Adapter 可以验证交互；真实平台联调须有对应账号与授权。故障按[排查与发布](references/release.md)定位。
-
-默认交付可运行的工程、行为测试、构建结果、安装和操作说明、实际验证结果。更新用户可见变更到 Changelog。检查是否能删去转发层、冗余注释与重复测试。需要分发时按同一参考页完成打包、GitHub Release、商店申请及发布后升级验证。
+1. **自动本地验真**：Go 项目执行 `gofmt`、`go vet ./...`、`go test ./...`（并发加 `-race`）、`alonabot check .`、`alonabot test .`、`alonabot build .`；WebUI 先执行 `typecheck` / `lint` / `test` 与生产构建再 `alonabot check .`。结合 `--console` 或 `POST /api/v1/debug/events` 跑通 Core 级闭环。
+2. **真实联调（只问一次，自动探测，不反复打扰）**：询问用户一次是否做真实联调。不做则跳过；同意则按[全自动化开发、热调试与真实联调](references/autopilot-e2e.md)静默探测可用工具——WebUI/扩展页用浏览器自动化登录、测交互、查 Console/Network 无错并截图；聊天平台按「测试号/协议 API → 网页版 IM → 找不到网页直接用桌面客户端 Computer Use 截屏验真 → 无工具时单次提示」执行。
+3. **打包、排障与发布**：排障、归档安装演练（`alonabot pack` + `alonabot plugin install`）、Release 标签发布与商店上架见[排障、发布与升级](references/release.md)。交付时如实区分单元测试、离线激活、调试注入与真实联调的实际结果，同步更新 Changelog 与 README。

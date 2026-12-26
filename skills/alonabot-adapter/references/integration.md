@@ -51,6 +51,17 @@ func (p *platform) RegisterHTTP(routes web.Registrar) {
 
 详见[登录页面与回调](https://alonabot.github.io/docs/develop/adapter-http)。
 
+## 热开发与全自动真实联调
+
+1. **热开发与 `core.lock` 衔接**：默认用 `alonabot run . <配套插件目录...> --data-dir <dir> --log-level debug` 启用热重载；修改 Go 源码、清单、Schema、`pages` 或 `core_config.json` 内该 Adapter 的单个实例配置后会自动重建或热重启对应实例。允许直接挂载用户现有 Core 数据目录以复用已配置账号，但同一 `--data-dir` 受 `core.lock` 独占：只跑 CLI 调试（`adapter instance/actions/call`、`logs --follow`）时直接连现有 `--admin-url` 无需重启；需要源码热重载时先有序停掉原 Core 再以同一 `--data-dir` 启动，调试结束后还原。
+2. **原生高阶能力主动发现**：实现平台能力前速查锁定 SDK 的 `sdk/adapter`、`contracts/configschema/declaration.go` 与 `docs/reference/protocol/builtin-services.md`，按平台实际能力积极实现 `adapter/format`、`command/menu`、`Editor`/`Deleter`/`NodesReader` 以及条件化配置字段 `condition`。
+3. **只问一次的真实联调与能力探测**：离线与模拟往返通过后，询问用户一次是否执行真实平台联调（不做即跳过）。若做，静默按优先级自动探测工具并推进，**中途不反复打扰用户**：
+   - **第一级（测试号 / 协议 API + CLI）**：用测试账号或协议端触发入站，配合 `alonabot adapter actions <instance>`、`alonabot adapter call <op> --to '<sid>'`、`POST /api/v1/debug/events` 与 `alonabot logs --follow` 校验入出站与回执。
+   - **第二级（网页版 IM 浏览器自动化）**：用 Playwright / Browser MCP 打开已登录的网页版 IM 发消息、等回复并截图核对真实渲染。
+   - **第三级（直连用户桌面客户端）**：找不到可用网页版时，直接通过 Computer Use / 桌面 GUI 自动化操作用户本机客户端发送测试消息并截屏验真（文本/Markdown、图片/媒体、卡片/按钮、引用/编辑/撤回、断线续接、停机无新投递）。
+   - **第四级（无任何自动入站工具）**：保持热重载与实时日志流就绪，先完成 CLI 出站校验，再向用户提供一次极简选择（发一条测试消息实时核对，或直接按离线结果收尾）。
+   - 涉及登录页等 Web 页面时，同步用浏览器自动化检查页面加载、二维码渲染、Console 零报错与凭据写入。
+
 ## 故障定位
 
 | 现象 | 核对与复验 |

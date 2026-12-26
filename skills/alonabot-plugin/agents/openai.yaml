@@ -1,6 +1,6 @@
 interface:
-  display_name: "AlonaBot 插件开发"
-  short_description: "从模板开发插件与 AI 工具，验证交互、构建、发布并维护。"
-  default_prompt: "使用 $alonabot-plugin 按目标 SDK 实现插件，验证用户交互并说明交付步骤。"
+  display_name: "AlonaBot 组件全流程开发"
+  short_description: "全自动开发、热重载调试、端到端联调与发布 AlonaBot 插件、Agent 与 WebUI 组件。"
+  default_prompt: "使用 $alonabot-plugin 按目标 SDK 全自动开发组件（plugin/agent/webui），主动选用原生高阶特性，默认热开发调试并按约定完成联调与交付。"
 policy:
   allow_implicit_invocation: true

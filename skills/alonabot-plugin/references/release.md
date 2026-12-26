@@ -20,7 +20,7 @@
 
 ## 从归档演练安装
 
-在组件根目录用 `alonabot pack . --out bin` 生成本机包。下例为 macOS ARM64，替换文件名、实际 ID 和空闲端口。使用全新的测试数据目录，避免连接正在使用的 Core。
+在组件根目录用 `alonabot pack . --out bin` 生成本机包（WebUI 组件须先完成前端生产构建，确保 `plugin.yaml` 指定的 `assets` 目录如 `dist/` 已更新，再执行 `alonabot check .` 与 `alonabot pack .`；纯静态 WebUI 产物为 `*-any.tar.gz`）。下例为 macOS ARM64，替换文件名、实际 ID 和空闲端口。使用全新的测试数据目录，避免连接正在使用的 Core。
 
 ```fish
 # 终端一

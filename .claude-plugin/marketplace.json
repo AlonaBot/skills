@@ -4,13 +4,13 @@
     "name": "AlonaBot"
   },
   "metadata": {
-    "description": "Agent skills for developing plugins and adapters with AlonaBot",
+    "description": "Agent skills for automated end-to-end development, hot-dev debugging, and live E2E of AlonaBot plugins, agents, webuis, and adapters",
     "version": "0.7.0"
   },
   "plugins": [
     {
       "name": "alonabot-dev",
-      "description": "Write AlonaBot plugins and adapters and maintain Go components",
+      "description": "Build, hot-debug, live-test, and maintain AlonaBot plugins, agents, webuis, and adapters",
       "source": "./",
       "strict": false,
       "skills": [
