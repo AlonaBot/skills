@@ -28,6 +28,15 @@ func TestHello(t *testing.T) {
 
 纯解析、排序或过滤有多个业务分支时直接测函数。少数关键路径做集成验证。`go test -race ./...` 用于并发路径，`alonabot check .` 查工程声明，`alonabot test .` 查离线加载，平台联调另记账号范围和实际结果。失败后先定位最小复现，修复后重跑相关路径。
 
+## 四层验证路径与诚实汇报
+
+按改动风险自下而上选取覆盖层，交接报告必须如实区分实际跑过的层级：
+
+1. **单元与静态检查**：`go test` / `go vet` / 前端 `typecheck`、`lint`、`vitest`，低成本锁定业务分支和类型契约。
+2. **离线与 Core 级调试**：`alonabot check .`、`alonabot test .`、`alonabot build .`，以及 `alonabot run --console` 或 `POST /api/v1/debug/events` 注入事件校验回复。
+3. **热开发本地闭环**：`alonabot run .`（默认 `--reload=true`）或 SPA WebUI 的 Vite 代理 HMR，配合 `alonabot logs --follow` 快速回归。
+4. **真实联调（Live E2E）**：用户同意后，通过浏览器自动化（WebUI/扩展页：登录、Console/Network 零错、截图）或聊天平台链路（测试号/协议 API → 网页版 IM → 直连桌面客户端 Computer Use 截屏）核对真实渲染与交互。未执行真实联调时明确写“未运行真实联调”，绝不把模拟或离线结果表述为实机效果。
+
 ## 交付前逆向审查
 
 从用户看到的回复追到入口，能否删掉中途只转发的函数？逐项看新增依赖、接口、配置、后台任务和测试，找出它防止的具体故障。再看 diff 中删除的检查是否仍由上游负责，回执、错误、历史数据和权限是否保全。删除无效部分后重跑受影响的检查。审查意见例：“`delivery.go` 的批次循环在第三条失败后仍保存末尾位置，重启将漏发。只保存连续成功的位置，用第二条失败的批次复现。”

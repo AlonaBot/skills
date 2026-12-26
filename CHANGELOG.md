@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- 为 `alonabot-plugin`、`alonabot-adapter` 与 `alonabot-engineering` 补充全自动化组件开发、默认热开发调试与能力探测真实联调流程，并完整覆盖 `plugin`、`adapter`、`agent`、`webui` 四类角色（支持从零新建与已有工程迭代排障）。
+- 在 `alonabot-plugin` 中新增 `references/autopilot-e2e.md`、`references/agent.md` 与 `references/webui.md`，明确复用现有 Core/数据目录时的 `core.lock` 衔接、SPA Vite HMR 与纯静态双路径热开发，以及「只问一次是否真实联调、找不到网页版 IM 时直连桌面客户端」的四级能力探测梯队。
+- 新增「原生高阶特性主动发现（Feature Discovery First）」机制与雷达表，引导 AI 在设计前速查锁定 SDK 源码（如 `contracts/configschema/declaration.go` 的 `condition`、`options_from`、`template_list`、`slider`、`editor_mode` 及 `sdk/render`、`sdk/button` 等），并同步扩充 `evals/README.md` 验收场景。
 - 技能适用版本更新为 AlonaBot `v0.7.0`。插件和 Adapter 须用新 SDK 重新构建。
 - 权限统一用 `.Permission(...)` 声明。补充 RPC 与工具的调用方条件、HTTP 的请求条件，工具省略条件时无法启动。
 - 扩展页面改在 `plugin.yaml` 的 `pages` 声明。扫码登录改为普通页面，凭据由 Adapter 自己保存。

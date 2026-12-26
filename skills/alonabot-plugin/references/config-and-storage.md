@@ -1,6 +1,6 @@
 # 配置与存储
 
-> AlonaBot 0.7.0 · 最后更新 2026-12-23
+> AlonaBot 0.7.0 · 最后更新 2026-12-26
 
 ## 配置
 
@@ -32,6 +32,14 @@
 secret 仅用于 string/text，省略 default 与 options。Config 返回明文，空串表示未设置；业务数据、日志与错误省略凭证。配置翻译放 `i18n/<locale>.json` 的 `config`，用户回复放 `messages`，至少提供 en-US；`c.T(key, name, value, ...)` 取回复文案。命令英文说明写 `.Description(...)`，其他语言通过顶层 `commands` 按完整命令路径覆盖。
 
 运行时选项源、模板、配置示例图片按需读取[配置教程](https://alonabot.github.io/docs/tutorial/config)。修改后运行 `alonabot check`，构建工具自动嵌入资源。
+
+### 善用高阶 Schema 声明
+
+写超过几个配置项或存在开关、模式切换、多态条目、模型选择或长文本时，先速查锁定 SDK 的 `contracts/configschema/declaration.go`（`go list -m -f '{{.Dir}}' github.com/AlonaBot/AlonaBot`），优先用原生声明而不是把所有字段平铺出来：
+
+- **`condition`**：声明依赖同级字段值的显示条件（如 `"condition": {"mode": "webhook"}`）。不满足条件时 WebUI 自动隐藏，且 Core 仅在满足条件时校验 `required`，避免无关字段阻塞保存。
+- **`options_from`**：从运行时服务拉取动态下拉选项（如选择 Agent 模型配置 `@agent/ai.models`），比手填字符串更不易出错。
+- **`template` / `template_list`、`slider`、`editor_mode` + `editor_language`、`obvious_hint`、`invisible`**：分别用于多态配置项、有界数值滑块、带语法高亮的代码/文本编辑框、醒目提示和内部过渡字段。
 
 ## 热更新
 

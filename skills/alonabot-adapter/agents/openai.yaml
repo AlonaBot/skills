@@ -1,6 +1,6 @@
 interface:
-  display_name: "AlonaBot Adapter 开发"
-  short_description: "为 AlonaBot v0.7.0 接入聊天平台，登记实例能力与登录页面。"
-  default_prompt: "使用 $alonabot-adapter 实现平台收发，检查游标、回执和账号停止行为。"
+  display_name: "AlonaBot Adapter 全流程开发"
+  short_description: "全自动接入聊天平台，实现实例、游标、登录页，并默认热开发与真实联调。"
+  default_prompt: "使用 $alonabot-adapter 全自动实现并热调试平台 Adapter，核对游标、回执、高阶平台能力与真实联调结果。"
 policy:
   allow_implicit_invocation: true

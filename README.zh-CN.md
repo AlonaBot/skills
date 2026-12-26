@@ -2,15 +2,15 @@
 
 [English](README.md)
 
-面向 AlonaBot **v0.7.0**。建议一起安装三个技能，开发插件或 Adapter 时配合 `alonabot-engineering`。已有工程先核对实际 SDK 与 CLI。升级时如曾手动安装 `alonabot-wire-protocol`，请移走旧目录，常见故障现由对应组件技能处理。
+面向 AlonaBot **v0.7.0**。建议一起安装三个技能，覆盖全部四类组件（`plugin`、`agent`、`webui`、`adapter`）的全自动化开发、默认热开发调试、能力探测真实联调与发布维护。开发组件时配合 `alonabot-engineering`，已有工程先核对实际 SDK 与 CLI。升级时如曾手动安装 `alonabot-wire-protocol`，请移走旧目录，常见故障现由对应组件技能处理。
 
 技能共用 Agent Skills 的 `SKILL.md` 格式，提供 OpenAI Codex 元数据与 Anthropic Claude Code 插件市场入口。技能正文使用简体中文。
 
 | 技能 | 用途 | 最后更新 |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 从模板创建插件、实现命令与 Agent 扩展、测试、发布、排障与升级 | 2026-12-23 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作与登录页面 | 2026-12-23 |
-| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | 职责划分与分包、解耦、注释、测试取舍、Git、PR 与版本维护 | 2026-12-23 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 覆盖 plugin / agent / webui 的全自动开发、原生特性发现、热开发调试、真实联调、排障与发布 | 2026-12-26 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作、登录页面、热开发与真实平台联调 | 2026-12-26 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | 全四类组件的职责划分、原生特性取舍、解耦、注释、四层测试与 Git/PR/版本维护 | 2026-12-26 |
 
 ## OpenAI Codex
 

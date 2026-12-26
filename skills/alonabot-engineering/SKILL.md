@@ -1,17 +1,17 @@
 ---
 name: alonabot-engineering
-description: 设计、开发或审查 AlonaBot 插件与 Adapter 的 Go 代码时使用，处理职责划分、分包、解耦与设计模式、注释、测试取舍、Git 分支、提交、PR、Changelog 与版本维护。
-compatibility: AlonaBot 0.7.0；Go 1.27.1+，按工程 go.mod 选择工具链。
+description: 设计、开发或审查 AlonaBot 组件（plugin、adapter、agent、webui）代码时使用，处理职责划分、分包、原生特性与解耦取舍、注释、多层次测试、Git 分支、提交、PR、Changelog 与版本维护。
+compatibility: AlonaBot 0.7.0；Go 1.27.1+（WebUI 另按 package.json 选择 Node 工具链）。
 metadata:
   alonabot-version: "0.7.0"
-  updated: "2026-12-23"
+  updated: "2026-12-26"
 ---
 
 # 让组件容易读懂和修改
 
-> AlonaBot 0.7.0 · 最后更新 2026-12-23
+> AlonaBot 0.7.0 · 最后更新 2026-12-26
 
-收到需求后，先说清用户做什么、能看到什么结果、失败后哪些状态仍然有效。读当前 diff、仓库约定、入口、调用方和已有测试。新建插件同时使用 `alonabot-plugin`，对接平台使用 `alonabot-adapter`。已有项目沿用明确约定，新 Go 工程默认遵循 [Google Go Style Guide](https://google.github.io/styleguide/go/guide)、[Decisions](https://google.github.io/styleguide/go/decisions) 和 [Best Practices](https://google.github.io/styleguide/go/best-practices)。以下是 AlonaBot 场景下的应用建议。
+收到需求后，先说清用户做什么、能看到什么结果、失败后哪些状态仍然有效。读当前 diff、仓库约定、入口、调用方和已有测试。开发 plugin / agent / webui 同时使用 `alonabot-plugin`，对接平台使用 `alonabot-adapter`。已有项目沿用明确约定，新 Go 工程默认遵循 [Google Go Style Guide](https://google.github.io/styleguide/go/guide)、[Decisions](https://google.github.io/styleguide/go/decisions) 和 [Best Practices](https://google.github.io/styleguide/go/best-practices)，WebUI 前端沿用项目既有的 TypeScript / React / Lint 规范。以下是 AlonaBot 场景下的应用建议。
 
 ## 按任务选读
 

@@ -9,7 +9,9 @@
 | 命令、定时推送、网页回调等业务 | 插件 | 用 RPC 取结果，用发布订阅收通知 |
 | 收发平台消息、编辑撤回、平台专有操作 | Adapter | 插件导入 Adapter 公开的动作、事件和权限声明 |
 | 让模型查询或操作某项业务 | 拥有该业务的插件，用 `p.Tool` 注册 | Agent 按访问范围发现并调用 |
-| 模型接入、对话历史、上下文压缩 | Agent | 插件调用 `llm.Generate` 或 `agent.Run` |
+| 模型接入、对话历史、上下文压缩 | Agent（`role: agent`） | 插件调用 `llm.Generate` 或 `agent.Run`；任意 Agent 可向 Core 上报执行任务与模型用量 |
+| 通用管理界面与设置控制台 | WebUI（`role: webui`） | 仅调用 `/api/v1`、`/api/auth/` 与通用扩展页挂载，不硬编码特定插件业务 |
+| 单个插件/Agent 的专属管理页面 | 所属插件或 Agent（`plugin.yaml` 的 `pages`） | 由 Core 动态挂载到 WebUI，不侵入通用 WebUI 代码 |
 | 身份与权限计算、配置保存、任务调度、组件启停 | Core | 通过 SDK 使用，组件里不重做一份 |
 
 拿不准时换掉一边再看。换成另一个聊天平台后仍然需要的，归插件。只因某个平台的接口才存在的，归 Adapter。
@@ -114,6 +116,13 @@ Adapter 按消息流向划分。小 Adapter 每块一个文件，某一块需要
 ## 什么时候引入接口
 
 先传具体类型。出现第二个真实实现时，由使用方定义它需要的最小方法集。`parseFeed(r io.Reader)` 让 HTTP 响应体和 `strings.NewReader` 共用解析逻辑，直接使用标准库的小接口。反例是给唯一的 `store` 套一个 `Repository` 接口，每加一个字段都要改接口、实现和模拟三处。
+
+注意区分**「善用平台原生声明特性」与「过度设计」**：采用 AlonaBot 已内建的声明式能力（如 Schema 的 `condition`、`options_from`、`template_list`、`slider`、`editor_mode`、`profile`，以及 `sdk/render`、`sdk/button`、`sdk/continuation`、工具权限与确认链）是在减少自研胶水代码并直接提升用户体验，应先查锁定 SDK 源码并积极选用；真正要避免的是凭空造不必要的抽象层与自研框架。
+
+### Agent 与 WebUI 分层要点
+
+- **Agent 组件**：将供应商协议适配、轮次编排与工具循环、会话/记忆持久化（`internal/store`）以及扩展页静态资源分开，保持核心编排不耦合单一模型厂商，并遵循 Core 开放的执行任务与用量上报契约。
+- **WebUI 组件**：优先做纯静态前端（仅依赖 Core `/api/v1`）；确需服务端聚合或偏好持久化时才加轻量 Go 后台（`/plugins/<id>/*`），并明确前后端契约与 `admin_api_min_major` / `admin_api_max_major` 兼容范围。
 
 变化已经发生、需要选择解耦办法时，读 `patterns.md`。
 
