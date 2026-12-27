@@ -8,9 +8,9 @@ The skills share the Agent Skills `SKILL.md` format and include OpenAI Codex met
 
 | Skill | Purpose | Last updated |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | End-to-end automated development, hot-dev, live E2E, and release for `plugin`, `agent`, and `webui` components | 2026-12-26 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, sign-in pages, hot-dev, and live E2E | 2026-12-26 |
-| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Responsibilities across all component roles, native feature discovery, decoupling, testing tiers, Git, PRs and releases | 2026-12-26 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | End-to-end automated development, hot-dev, live E2E, and release for `plugin`, `agent`, and `webui` components | 2026-12-27 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | Platform integration: instances, events, cursors, media, actions, sign-in pages, hot-dev, and live E2E | 2026-12-27 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | Responsibilities across all component roles, native feature discovery, decoupling, testing tiers, Git, PRs and releases | 2026-12-27 |
 
 ## OpenAI Codex
 

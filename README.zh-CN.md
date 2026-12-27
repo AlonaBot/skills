@@ -8,9 +8,9 @@
 
 | 技能 | 用途 | 最后更新 |
 | --- | --- | --- |
-| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 覆盖 plugin / agent / webui 的全自动开发、原生特性发现、热开发调试、真实联调、排障与发布 | 2026-12-26 |
-| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作、登录页面、热开发与真实平台联调 | 2026-12-26 |
-| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | 全四类组件的职责划分、原生特性取舍、解耦、注释、四层测试与 Git/PR/版本维护 | 2026-12-26 |
+| [alonabot-plugin](skills/alonabot-plugin/SKILL.md) | 覆盖 plugin / agent / webui 的全自动开发、原生特性发现、热开发调试、真实联调、排障与发布 | 2026-12-27 |
+| [alonabot-adapter](skills/alonabot-adapter/SKILL.md) | 平台接入：实例、事件、游标、媒体、动作、登录页面、热开发与真实平台联调 | 2026-12-27 |
+| [alonabot-engineering](skills/alonabot-engineering/SKILL.md) | 全四类组件的职责划分、原生特性取舍、解耦、注释、四层测试与 Git/PR/版本维护 | 2026-12-27 |
 
 ## OpenAI Codex
 
