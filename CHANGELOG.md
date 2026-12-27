@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 按改动范围选择本地检查，补充 PR 检查判读、五平台验包、官方发布审批和模板派生仓自动发布流程。
+
 ## [0.2.0] - 2026-12-26
 
 - 为 `alonabot-plugin`、`alonabot-adapter` 与 `alonabot-engineering` 补充全自动化组件开发、默认热开发调试与能力探测真实联调流程，并完整覆盖 `plugin`、`adapter`、`agent`、`webui` 四类角色（支持从零新建与已有工程迭代排障）。

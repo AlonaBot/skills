@@ -4,12 +4,12 @@ description: 全自动创建、修改、热开发调试、端到端联调、排�
 compatibility: AlonaBot 0.7.0；Go 1.27.1+（WebUI 另按 package.json 选择 Node 工具链）。
 metadata:
   alonabot-version: "0.7.0"
-  updated: "2026-12-26"
+  updated: "2026-12-27"
 ---
 
 # 开发 AlonaBot 组件（Plugin / Agent / WebUI）
 
-> AlonaBot 0.7.0 · 最后更新 2026-12-26
+> AlonaBot 0.7.0 · 最后更新 2026-12-27
 
 用户只需说明“想做什么”或“修什么”，由 AI 自动推进全流程：识别目录与组件角色 → **主动查核锁定 SDK 的原生高阶特性** → 建工程或接入现有仓库 → 编码与单测 → **默认热开发模式调试** → **询问一次是否做真实联调** → 打包验证与受控交付。仅在需求有歧义、开启真实联调前（只问一次）和对外不可逆操作（push、PR、推送 `v*` 标签、商店提交）时向用户确认。完整编排与能力探测细则见[全自动化开发、热调试与真实联调](references/autopilot-e2e.md)。
 
@@ -49,6 +49,6 @@ env GOTOOLCHAIN=(go env GOVERSION) go install github.com/AlonaBot/AlonaBot/cmd/a
 
 ## 4. 验证、真实联调与交付
 
-1. **自动本地验真**：Go 项目执行 `gofmt`、`go vet ./...`、`go test ./...`（并发加 `-race`）、`alonabot check .`、`alonabot test .`、`alonabot build .`；WebUI 先执行 `typecheck` / `lint` / `test` 与生产构建再 `alonabot check .`。结合 `--console` 或 `POST /api/v1/debug/events` 跑通 Core 级闭环。
+1. **本地验真**：日常改动按影响选择检查，完整交付时 Go 项目执行 `gofmt`、`go vet ./...`、`go test ./...`（并发加 `-race`）、`alonabot check .`、`alonabot test .`、`alonabot build .`；WebUI 先执行 `typecheck` / `lint` / `test` 与生产构建再 `alonabot check .`。结合 `--console` 或 `POST /api/v1/debug/events` 跑通 Core 级闭环。
 2. **真实联调（只问一次，自动探测，不反复打扰）**：询问用户一次是否做真实联调。不做则跳过；同意则按[全自动化开发、热调试与真实联调](references/autopilot-e2e.md)静默探测可用工具——WebUI/扩展页用浏览器自动化登录、测交互、查 Console/Network 无错并截图；聊天平台按「测试号/协议 API → 网页版 IM → 找不到网页直接用桌面客户端 Computer Use 截屏验真 → 无工具时单次提示」执行。
 3. **打包、排障与发布**：排障、归档安装演练（`alonabot pack` + `alonabot plugin install`）、Release 标签发布与商店上架见[排障、发布与升级](references/release.md)。交付时如实区分单元测试、离线激活、调试注入与真实联调的实际结果，同步更新 Changelog 与 README。

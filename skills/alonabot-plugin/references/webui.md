@@ -1,6 +1,6 @@
 # 开发 AlonaBot WebUI 组件
 
-> AlonaBot 0.7.0 · 最后更新 2026-12-26
+> AlonaBot 0.7.0 · 最后更新 2026-12-27
 
 `role: webui` 是 AlonaBot 的管理控制台组件。Core 负责提供 `/api/v1/*` 管理接口、`/api/auth/*` 认证与插件扩展页代理；WebUI 负责将这些能力组织为可交互的管理界面。若只需为单个插件提供专属管理视图，优先在插件自身的 `plugin.yaml` 声明 `pages` 扩展页，而不是定制整套 WebUI。
 

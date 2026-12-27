@@ -1,6 +1,6 @@
 # 开发 AlonaBot Agent 组件
 
-> AlonaBot 0.7.0 · 最后更新 2026-12-26
+> AlonaBot 0.7.0 · 最后更新 2026-12-27
 
 `role: agent` 是运行在 Core 进程体系内的独立 AI Agent 组件。它本质上仍是基于 `sdk.Plugin` 的 Go 组件，只是在 `plugin.yaml` 中声明 `role: agent`，对外提供模型与对话编排服务，并可与任何第三方插件协作。需要给现有 Agent 增加工具或钩子时仍做普通 `role: plugin`；需要自研或替换整个 Agent 编排引擎时才用 `role: agent`。
 

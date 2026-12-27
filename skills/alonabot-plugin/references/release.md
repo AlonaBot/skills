@@ -39,9 +39,9 @@ alonabot plugin enable alonabot-plugin-hello --data-dir ./data/release-check --a
 
 1. 本地使用先 `alonabot pack . --target linux/amd64 --out bin`，换成实际平台。用 `tar -tzf` 查看归档清单、可执行文件和所需资源。按[本地安装与发布](https://alonabot.github.io/docs/advanced/publish)在隔离数据目录安装，验证命令、配置和重启。README 写清前置条件、安装、最小输入输出、权限、数据位置与恢复步骤。
 2. 协作开发遵循仓库模板。提交与 PR 例如 `feat(todo): 支持按会话查看待办`，写明验证、兼容性和已知风险。破坏性改动用 `!` 和独立 `BREAKING CHANGE:` 行说明迁移。核对最终合并内容与 CI。
-3. 发布前按 Keep a Changelog 将本次条目从 `Unreleased` 移到 `## [0.1.0] - YYYY-MM-DD`，替换版本和实际日期。核对 `plugin.yaml` 版本 `0.1.0`、标签 `v0.1.0` 和真实仓库路径。不要混用 SDK 版本和插件版本。
-4. 官方模板在干净副本执行 `scripts/release.sh v0.1.0 owner/repo` 会重建 `dist/`。核查五个平台归档和 `notes.md`，缺少对应说明先补齐。轻量工程按自己的目标分别 `pack`，没有自动化时手动准备版本说明和附件。
-5. **推送匹配的 `v*` 标签将触发模板自动发布**。只有获得授权才在核实的提交创建并推送该标签。检查 Release 工作流、版本说明及附件。若失败，先查该标签、运行日志和已上传附件，避免重复发布或移动已公开标签。手动流程把对应归档上传到同版本 GitHub Release。
+3. 核对 `plugin.yaml` 版本、标签和来源，例如 `0.1.0`、`v0.1.0` 与 `github.com/owner/repo`。按仓库约定归档 `CHANGELOG.md` 的 `Unreleased` 或准备 `changelog/<版本>/` 下的双语说明。CLI 与工程锁定的 SDK 配套，插件版本独立。
+4. 在干净副本执行模板的 `scripts/release.sh v0.1.0 owner/repo` 会重建 `dist/`，核对五个平台归档和 `notes.md`。使用 Core 共享 Actions 的工作流可用 `--notes-only` 生成说明，再按工作流打包。核对 `verify-component` 的归档身份、来源、版本、目标平台、入口、二进制架构和本机安装启用结果。其余平台的运行情况单独记录。轻量工程按实际目标 `pack` 并演练安装。
+5. 先读目标仓 `.github/workflows/release.yml`。新版模板仓自身跳过发布，派生仓默认在推送匹配的 `v*` 标签并验包通过后自动发布。官方组件还需质量检查通过、草稿就绪，由指定维护者本人在 `release-approval` 批准。仅在获得发版授权后给核实的提交打标签并推送。失败时检查原运行、草稿与附件，避免重复发布或移动已公开标签。手动发布时将归档上传到同版本 Release。
 6. 需要上架时，在 Release 可下载并完成安装验证后，通过 WebUI 商店预填或 [plugin-store](https://github.com/AlonaBot/plugin-store) 表单提交，跟进审核。报告区分本地归档、公开 Release、已提交和已收录。
 
 升级时先复现旧版本行为，备份数据，用副本验证旧配置、已有记录、权限和定时任务。回滚先核对数据兼容性。修复后同步 README、变更记录和对应回归用例。
